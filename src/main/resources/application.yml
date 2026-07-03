@@ -10,6 +10,11 @@ spring:
 
 server:
   port: ${SERVER_PORT:${PORT:8080}}
+  servlet:
+    session:
+      timeout: 90d
+      cookie:
+        max-age: 90d
 
 ---
 # --------- local: H2 인메모리 (개발/학습용) ---------

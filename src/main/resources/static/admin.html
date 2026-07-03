@@ -3,7 +3,15 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#111111">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-title" content="BBIBBIART">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black">
     <title>BBIBBIART | 선생님 화면</title>
+    <link rel="manifest" href="manifest.webmanifest">
+    <link rel="icon" href="icons/bb-icon.svg" type="image/svg+xml">
+    <link rel="apple-touch-icon" href="icons/bb-icon-192.png">
     <link rel="stylesheet" href="style.css">
     <style>
         .space-cards {
@@ -112,15 +120,29 @@
 
         /* 회원 현황판 */
         .member-stat-row {
-            display: flex;
+            display: grid;
+            grid-template-columns: minmax(84px, 1fr) 84px minmax(92px, auto) auto;
             align-items: center;
-            gap: 10px;
-            padding: 10px 0;
+            gap: 8px 10px;
+            padding: 12px 0;
             border-bottom: 1px solid var(--border);
         }
         .member-stat-row:last-child { border-bottom: none; }
-        .ms-name { font-weight: 600; font-size: 14px; flex: 1; }
-        .ms-usage { font-size: 13px; color: #444; min-width: 80px; }
+        .ms-name {
+            font-weight: 600;
+            font-size: 14px;
+            min-width: 0;
+            word-break: keep-all;
+            overflow-wrap: anywhere;
+        }
+        .ms-limit-edit {
+            display: flex;
+            justify-content: flex-end;
+            align-items: center;
+            gap: 6px;
+            min-width: 132px;
+        }
+        .ms-usage { font-size: 13px; color: #444; min-width: 72px; white-space: nowrap; }
         .ms-usage.over { color: #c00; font-weight: bold; }
         .ms-carryover {
             font-size: 12px;
@@ -131,14 +153,49 @@
             white-space: nowrap;
         }
         .ms-limit-input {
-            width: 56px; text-align: center;
+            width: 68px; text-align: center;
             border: 1.5px solid var(--border); border-radius: 6px;
-            padding: 4px 6px; font-size: 13px; font-family: inherit;
+            padding: 6px 8px; font-size: 14px; font-family: inherit;
+            box-sizing: border-box;
         }
         .ms-limit-input:focus { outline: none; border-color: #111; }
-        .usage-bar-wrap { width: 80px; height: 6px; background: #eee; border-radius: 3px; }
+        .usage-bar-wrap { width: 84px; height: 6px; background: #eee; border-radius: 3px; }
         .usage-bar { height: 6px; border-radius: 3px; background: #111; transition: width 0.3s; }
         .usage-bar.full { background: #c00; }
+        @media (max-width: 520px) {
+            .member-stat-row {
+                grid-template-columns: minmax(56px, 1fr) auto;
+                gap: 7px 8px;
+            }
+            .ms-name {
+                grid-column: 1;
+                grid-row: 1;
+                line-height: 1.35;
+            }
+            .usage-bar-wrap {
+                grid-column: 1;
+                grid-row: 2;
+                width: 100%;
+                max-width: 120px;
+            }
+            .ms-usage {
+                grid-column: 1;
+                grid-row: 3;
+                min-width: 0;
+            }
+            .ms-carryover {
+                grid-column: 1 / -1;
+                grid-row: 4;
+                justify-self: start;
+                white-space: normal;
+            }
+            .ms-limit-edit {
+                grid-column: 2;
+                grid-row: 1 / span 3;
+                align-self: center;
+                min-width: 124px;
+            }
+        }
     </style>
 </head>
 <body>
@@ -1087,21 +1144,23 @@
                 return;
             }
             box.innerHTML = members.map(m => {
-                const effectiveLimit = m.effectiveMonthlyLimit || m.monthlyLimit;
-                const carryover = m.carryover || 0;
+                const effectiveLimit = m.effectiveMonthlyLimit ?? m.monthlyLimit;
+                const carryover = m.carryover ?? 0;
                 const pct = effectiveLimit > 0
                     ? Math.min(100, Math.round(m.usedThisMonth / effectiveLimit * 100)) : 0;
                 const over = m.usedThisMonth >= effectiveLimit;
                 const carryoverBadge = carryover > 0
-                    ? '<span class="ms-carryover">기본 ' + m.monthlyLimit + ' + 이월 ' + carryover + '</span>'
+                    ? '<span class="ms-carryover">기본 ' + m.monthlyLimit + '회 + 이월 ' + carryover + '회</span>'
                     : '';
                 return '<div class="member-stat-row">'
                     + '<span class="ms-name">' + escHtml(m.memberName) + '</span>'
                     + '<div class="usage-bar-wrap"><div class="usage-bar' + (over ? ' full' : '') + '" style="width:' + pct + '%"></div></div>'
                     + '<span class="ms-usage' + (over ? ' over' : '') + '">' + m.usedThisMonth + ' / ' + effectiveLimit + '회</span>'
                     + carryoverBadge
-                    + '<input class="ms-limit-input" type="number" min="0" value="' + m.monthlyLimit + '" id="limit-' + m.memberId + '">'
+                    + '<div class="ms-limit-edit">'
+                    + '<input class="ms-limit-input" type="number" min="0" step="1" inputmode="numeric" value="' + m.monthlyLimit + '" id="limit-' + m.memberId + '" aria-label="' + escHtml(m.memberName) + ' 월 기본 횟수">'
                     + '<button class="btn btn-small btn-sub" onclick="updateMemberLimit(' + m.memberId + ')">저장</button>'
+                    + '</div>'
                     + '</div>';
             }).join('');
         } catch (e) {

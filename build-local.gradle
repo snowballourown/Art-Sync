@@ -1,0 +1,74 @@
+buildscript {
+    dependencies {
+        classpath fileTree('C:/Users/dlagu/.gradle/caches/modules-2/files-2.1') {
+            include '**/*.jar'
+        }
+    }
+}
+
+apply plugin: 'java'
+apply plugin: 'org.springframework.boot'
+
+group = 'com.artsync'
+version = '0.0.1-SNAPSHOT'
+
+java {
+    sourceCompatibility = '17'
+}
+
+repositories {
+    maven { url = uri('C:/Users/CodexSandboxOffline/.codex/.sandbox/cwd/cc15b807d65a94c8/tmp/local-maven-all') }
+    maven { url = uri('tmp/local-maven-all') }
+    maven { url = uri('C:/Users/dlagu/AppData/Local/Temp/artsync-local-maven') }
+    maven { url = uri('tmp/local-maven') }
+    mavenCentral()
+}
+
+configurations.configureEach {
+    resolutionStrategy {
+        force 'org.jboss.logging:jboss-logging:3.5.3.Final'
+        force 'com.fasterxml:classmate:1.6.0'
+        force 'net.bytebuddy:byte-buddy:1.14.13'
+        force 'net.bytebuddy:byte-buddy-agent:1.14.13'
+        force 'jakarta.xml.bind:jakarta.xml.bind-api:4.0.2'
+        force 'org.glassfish.jaxb:jaxb-runtime:4.0.5'
+        force 'org.glassfish.jaxb:jaxb-core:4.0.5'
+        force 'org.glassfish.jaxb:txw2:4.0.5'
+    }
+}
+
+dependencies {
+    implementation 'org.springframework.boot:spring-boot-starter-web:3.2.5'
+    implementation 'org.springframework.boot:spring-boot-starter-data-jpa:3.2.5'
+    implementation 'org.springframework.boot:spring-boot-starter-validation:3.2.5'
+    implementation 'org.springframework.boot:spring-boot-starter-security:3.2.5'
+    implementation 'org.springframework.boot:spring-boot-starter-thymeleaf:3.2.5'
+
+    runtimeOnly('com.mysql:mysql-connector-j:8.3.0') {
+        exclude group: 'com.google.protobuf', module: 'protobuf-java'
+    }
+    runtimeOnly 'com.h2database:h2:2.2.224'
+
+    developmentOnly 'org.springframework.boot:spring-boot-devtools:3.2.5'
+
+    testImplementation 'org.springframework.boot:spring-boot-starter-test:3.2.5'
+    testImplementation 'org.springframework.security:spring-security-test:6.2.4'
+}
+
+tasks.named('test') {
+    useJUnitPlatform()
+}
+
+tasks.named('bootJar') {
+    archiveBaseName.set('art-sync')
+}
+
+tasks.named('jar') {
+    archiveBaseName.set('art-sync')
+}
+
+tasks.named('clean') {
+    setDelete(fileTree(layout.buildDirectory) {
+        exclude 'reports/problems/**'
+    })
+}

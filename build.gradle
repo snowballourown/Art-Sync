@@ -46,3 +46,9 @@ dependencies {
 tasks.named('test') {
     useJUnitPlatform()
 }
+
+tasks.named('clean') {
+    setDelete(fileTree(layout.buildDirectory) {
+        exclude 'reports/problems/**'
+    })
+}

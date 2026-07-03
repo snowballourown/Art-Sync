@@ -123,12 +123,8 @@ public class ReservationService {
         // 이 슬롯이 속한 공간의 운영자인지 확인
         spaceService.requireOwner(userId, slot.getSpaceId());
 
-        LocalDateTime now = LocalDateTime.now();
-        if (slot.isClosed(now)) {
-            throw new BusinessException("마감된 시간대의 예약은 처리할 수 없습니다.");
-        }
         long confirmedCount =
-                reservationRepository.countBySlotIdAndStatus(slot.getId(), ReservationStatus.CONFIRMED);
+                reservationRepository.countBySlotIdAndStatus(reservation.getSlotId(), ReservationStatus.CONFIRMED);
         if (confirmedCount >= slot.getCapacity()) {
             throw new BusinessException("정원(" + slot.getCapacity() + "명)이 모두 차서 수락할 수 없습니다.");
         }

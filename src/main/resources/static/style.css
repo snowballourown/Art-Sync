@@ -1393,3 +1393,121 @@ button { font-family: inherit; }
     cursor: pointer;
     accent-color: #111;
 }
+
+/* ── 홈 화면 바로가기 ── */
+.install-shortcut-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    border: 1px solid rgba(255,255,255,0.32);
+    border-radius: 6px;
+    background: rgba(255,255,255,0.12);
+    color: #fff;
+    font-size: 13px;
+    font-weight: bold;
+    line-height: 1;
+    padding: 7px 10px;
+    cursor: pointer;
+    white-space: nowrap;
+}
+.install-shortcut-btn:hover {
+    background: rgba(255,255,255,0.2);
+}
+.install-shortcut-btn.install-ready {
+    background: #fff;
+    color: #111;
+}
+.install-shortcut-btn.install-ready .install-shortcut-icon {
+    background: #111;
+    color: #fff;
+}
+.install-shortcut-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 16px;
+    height: 16px;
+    border-radius: 50%;
+    background: #fff;
+    color: #111;
+    font-size: 14px;
+    line-height: 16px;
+}
+
+.install-guide-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    z-index: 2000;
+    align-items: center;
+    justify-content: center;
+    padding: 22px;
+    background: rgba(0,0,0,0.45);
+}
+.install-guide-overlay.show {
+    display: flex;
+}
+.install-guide-modal {
+    width: 100%;
+    max-width: 340px;
+    border-radius: 12px;
+    border: 1px solid var(--border);
+    background: #fff;
+    padding: 22px;
+    text-align: center;
+    box-shadow: 0 8px 28px rgba(0,0,0,0.24);
+}
+.install-guide-mark {
+    width: 48px;
+    height: 48px;
+    margin: 0 auto 12px;
+    border-radius: 12px;
+    background: #111;
+    color: #fff;
+    font-size: 20px;
+    font-weight: 900;
+    line-height: 48px;
+    letter-spacing: -1px;
+}
+.install-guide-title {
+    font-size: 18px;
+    font-weight: bold;
+    color: #111;
+}
+.install-guide-text {
+    margin: 10px 0 18px;
+    color: var(--text-sub);
+    font-size: 15px;
+    line-height: 1.6;
+}
+.install-guide-steps {
+    margin: 0 0 16px;
+    padding-left: 22px;
+    text-align: left;
+    color: #222;
+    font-size: 14px;
+    line-height: 1.7;
+}
+.install-guide-notice {
+    margin: 0 0 16px;
+    padding: 10px 12px;
+    border-radius: 8px;
+    background: #f5f5f5;
+    color: #555;
+    font-size: 13px;
+    line-height: 1.5;
+    text-align: left;
+}
+
+@media (max-width: 420px) {
+    .install-shortcut-btn {
+        padding: 7px 8px;
+        font-size: 12px;
+    }
+    .install-shortcut-icon {
+        width: 15px;
+        height: 15px;
+        font-size: 13px;
+    }
+}
