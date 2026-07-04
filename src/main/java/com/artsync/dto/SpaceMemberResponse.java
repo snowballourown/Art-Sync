@@ -9,5 +9,10 @@ public record SpaceMemberResponse(
         int monthlyLimit,
         long usedThisMonth,
         int carryover,
-        int effectiveMonthlyLimit
+        int effectiveMonthlyLimit,
+        int nextMonthYear,
+        int nextMonthMonth,
+        int nextMonthLimit,
+        int nextMonthCarryover,
+        int nextMonthEffectiveMonthlyLimit
 ) {}

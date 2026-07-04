@@ -94,7 +94,7 @@ public class ReservationService {
         if (monthlyUsed >= monthlyLimit) {
             throw new BusinessException(
                     slotMonth.getYear() + "년 " + slotMonth.getMonthValue()
-                    + "월 수업 신청 한도(이월 포함 " + monthlyLimit + "회)를 모두 사용했습니다.");
+                    + "월 수업 신청 한도(충전/이월 포함 " + monthlyLimit + "회)를 모두 사용했습니다.");
         }
 
         Reservation reservation = new Reservation(slotId, memberId, memo);

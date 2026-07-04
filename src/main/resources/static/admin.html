@@ -142,6 +142,18 @@
             gap: 6px;
             min-width: 132px;
         }
+        .ms-next-limit {
+            grid-column: 1 / -1;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+            font-size: 12px;
+            color: #555;
+            padding-top: 2px;
+        }
+        .ms-next-limit strong { color: #111; }
+        .ms-next-limit .ms-limit-input { width: 56px; }
         .ms-usage { font-size: 13px; color: #444; min-width: 72px; white-space: nowrap; }
         .ms-usage.over { color: #c00; font-weight: bold; }
         .ms-carryover {
@@ -194,6 +206,10 @@
                 grid-row: 1 / span 3;
                 align-self: center;
                 min-width: 124px;
+            }
+            .ms-next-limit {
+                grid-column: 1 / -1;
+                grid-row: 5;
             }
         }
     </style>
@@ -377,7 +393,7 @@
             </div>
             <div id="memberBoardBody" class="collapsible-body">
                 <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;flex-wrap:wrap;gap:8px;">
-                    <span style="font-size:13px;color:var(--text-sub);">이번 달 수업 신청 현황 및 월간 한도 관리</span>
+                    <span style="font-size:13px;color:var(--text-sub);">이번 달 신청 현황 및 다음 달 한도 충전</span>
                     <button class="btn btn-sub btn-small" onclick="loadMemberBoard()">새로고침</button>
                 </div>
                 <div id="memberBoardList"><div class="empty">회원 정보를 불러오는 중...</div></div>
@@ -1146,11 +1162,20 @@
             box.innerHTML = members.map(m => {
                 const effectiveLimit = m.effectiveMonthlyLimit ?? m.monthlyLimit;
                 const carryover = m.carryover ?? 0;
+                const nextYear = m.nextMonthYear;
+                const nextMonth = m.nextMonthMonth;
+                const nextBaseLimit = m.nextMonthLimit ?? 0;
+                const nextCarryover = m.nextMonthCarryover ?? 0;
+                const nextEffectiveLimit = m.nextMonthEffectiveMonthlyLimit ?? (nextBaseLimit + nextCarryover);
+                const defaultAddAmount = Math.max(1, m.monthlyLimit || 1);
                 const pct = effectiveLimit > 0
                     ? Math.min(100, Math.round(m.usedThisMonth / effectiveLimit * 100)) : 0;
                 const over = m.usedThisMonth >= effectiveLimit;
                 const carryoverBadge = carryover > 0
-                    ? '<span class="ms-carryover">기본 ' + m.monthlyLimit + '회 + 이월 ' + carryover + '회</span>'
+                    ? '<span class="ms-carryover">충전 ' + m.monthlyLimit + '회 + 이월 ' + carryover + '회</span>'
+                    : '';
+                const nextCarryoverText = nextCarryover > 0
+                    ? ' + 이월 예상 ' + nextCarryover + '회'
                     : '';
                 return '<div class="member-stat-row">'
                     + '<span class="ms-name">' + escHtml(m.memberName) + '</span>'
@@ -1158,8 +1183,14 @@
                     + '<span class="ms-usage' + (over ? ' over' : '') + '">' + m.usedThisMonth + ' / ' + effectiveLimit + '회</span>'
                     + carryoverBadge
                     + '<div class="ms-limit-edit">'
-                    + '<input class="ms-limit-input" type="number" min="0" step="1" inputmode="numeric" value="' + m.monthlyLimit + '" id="limit-' + m.memberId + '" aria-label="' + escHtml(m.memberName) + ' 월 기본 횟수">'
+                    + '<input class="ms-limit-input" type="number" min="0" step="1" inputmode="numeric" value="' + m.monthlyLimit + '" id="limit-' + m.memberId + '" aria-label="' + escHtml(m.memberName) + ' 이번 달 한도">'
                     + '<button class="btn btn-small btn-sub" onclick="updateMemberLimit(' + m.memberId + ')">저장</button>'
+                    + '</div>'
+                    + '<div class="ms-next-limit">'
+                    + '<span>' + nextYear + '년 ' + nextMonth + '월 한도 <strong>' + nextEffectiveLimit + '회</strong>'
+                    + ' <span style="color:#777;">(충전 ' + nextBaseLimit + '회' + nextCarryoverText + ')</span></span>'
+                    + '<input class="ms-limit-input" type="number" min="1" step="1" inputmode="numeric" value="' + defaultAddAmount + '" id="next-limit-' + m.memberId + '" aria-label="' + escHtml(m.memberName) + ' 다음 달 추가 횟수">'
+                    + '<button class="btn btn-small btn-sub" onclick="addNextMonthLimit(' + m.memberId + ')">다음 달 추가</button>'
                     + '</div>'
                     + '</div>';
             }).join('');
@@ -1175,7 +1206,21 @@
         try {
             await api('PATCH', '/api/spaces/' + currentSpaceId + '/members/' + memberId + '/limit',
                 { monthlyLimit: val });
-            showMessage('msg', '한도를 수정했어요.', 'ok');
+            showMessage('msg', '이번 달 한도를 수정했어요.', 'ok');
+            loadMemberBoard();
+        } catch (e) {
+            showMessage('msg', e.message, 'error');
+        }
+    }
+
+    async function addNextMonthLimit(memberId) {
+        const input = document.getElementById('next-limit-' + memberId);
+        const val = parseInt(input.value, 10);
+        if (isNaN(val) || val <= 0) { showMessage('msg', '추가할 횟수를 1 이상으로 입력해 주세요.', 'error'); return; }
+        try {
+            await api('POST', '/api/spaces/' + currentSpaceId + '/members/' + memberId + '/monthly-limits/next',
+                { amount: val });
+            showMessage('msg', '다음 달 한도를 추가했어요.', 'ok');
             loadMemberBoard();
         } catch (e) {
             showMessage('msg', e.message, 'error');

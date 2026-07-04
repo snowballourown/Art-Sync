@@ -1,6 +1,7 @@
 package com.artsync.controller;
 
 import com.artsync.common.web.SessionUtil;
+import com.artsync.dto.AddMemberMonthlyLimitRequest;
 import com.artsync.dto.MyLimitResponse;
 import com.artsync.dto.SpaceMemberResponse;
 import com.artsync.dto.UpdateMemberLimitRequest;
@@ -17,6 +18,7 @@ import java.util.List;
  * 수업 참여자 관리 API.
  * GET  /api/spaces/{spaceId}/members           — 회원 현황판 (선생님 전용)
  * PATCH /api/spaces/{spaceId}/members/{memberId}/limit — 월간 한도 수정 (선생님 전용)
+ * POST /api/spaces/{spaceId}/members/{memberId}/monthly-limits/next — 다음 달 한도 추가 (선생님 전용)
  */
 @RestController
 @RequestMapping("/api/spaces/{spaceId}/members")
@@ -49,7 +51,7 @@ public class SpaceMemberController {
                 year != null ? year : fallback.getYear(),
                 month != null ? month : fallback.getMonthValue());
         long used = spaceMemberService.getMonthlyUsed(memberId, spaceId, targetMonth);
-        int baseLimit = spaceMemberService.getMonthlyLimit(memberId, spaceId);
+        int baseLimit = spaceMemberService.getMonthlyBaseLimit(memberId, spaceId, targetMonth);
         int carryover = spaceMemberService.getCarryover(memberId, spaceId, targetMonth);
         return new MyLimitResponse(used, baseLimit + carryover, baseLimit, carryover);
     }
@@ -63,6 +65,18 @@ public class SpaceMemberController {
         SessionUtil.requireTeacher(session);
         Long userId = SessionUtil.currentUserId(session);
         spaceMemberService.updateLimit(userId, spaceId, memberId, request.monthlyLimit());
+        return ResponseEntity.ok().build();
+    }
+
+    /** 특정 참여자 다음 달 한도 수동 추가 */
+    @PostMapping("/{memberId}/monthly-limits/next")
+    public ResponseEntity<Void> addNextMonthLimit(@PathVariable Long spaceId,
+                                                  @PathVariable Long memberId,
+                                                  @Valid @RequestBody AddMemberMonthlyLimitRequest request,
+                                                  HttpSession session) {
+        SessionUtil.requireTeacher(session);
+        Long userId = SessionUtil.currentUserId(session);
+        spaceMemberService.addNextMonthLimit(userId, spaceId, memberId, request.amount());
         return ResponseEntity.ok().build();
     }
 }
