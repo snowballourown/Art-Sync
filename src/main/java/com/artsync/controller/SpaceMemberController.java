@@ -18,7 +18,9 @@ import java.util.List;
  * 수업 참여자 관리 API.
  * GET  /api/spaces/{spaceId}/members           — 회원 현황판 (선생님 전용)
  * PATCH /api/spaces/{spaceId}/members/{memberId}/limit — 월간 한도 수정 (선생님 전용)
- * POST /api/spaces/{spaceId}/members/{memberId}/monthly-limits/next — 다음 달 한도 추가 (선생님 전용)
+ * DELETE /api/spaces/{spaceId}/members/{memberId} — 참여자 삭제 (선생님 전용)
+ * POST /api/spaces/{spaceId}/members/{memberId}/monthly-limits/next — 다음 달 납부완료 및 한도 충전 (선생님 전용)
+ * DELETE /api/spaces/{spaceId}/members/{memberId}/monthly-limits/next/payment — 다음 달 납부완료 취소 (선생님 전용)
  */
 @RestController
 @RequestMapping("/api/spaces/{spaceId}/members")
@@ -68,15 +70,37 @@ public class SpaceMemberController {
         return ResponseEntity.ok().build();
     }
 
-    /** 특정 참여자 다음 달 한도 수동 추가 */
-    @PostMapping("/{memberId}/monthly-limits/next")
-    public ResponseEntity<Void> addNextMonthLimit(@PathVariable Long spaceId,
-                                                  @PathVariable Long memberId,
-                                                  @Valid @RequestBody AddMemberMonthlyLimitRequest request,
-                                                  HttpSession session) {
+    /** 특정 참여자를 이 수업에서 삭제 */
+    @DeleteMapping("/{memberId}")
+    public ResponseEntity<Void> removeMember(@PathVariable Long spaceId,
+                                             @PathVariable Long memberId,
+                                             HttpSession session) {
         SessionUtil.requireTeacher(session);
         Long userId = SessionUtil.currentUserId(session);
-        spaceMemberService.addNextMonthLimit(userId, spaceId, memberId, request.amount());
+        spaceMemberService.removeMember(userId, spaceId, memberId);
+        return ResponseEntity.ok().build();
+    }
+
+    /** 특정 참여자 다음 달 납부완료 및 한도 충전 */
+    @PostMapping("/{memberId}/monthly-limits/next")
+    public ResponseEntity<Void> completeNextMonthPayment(@PathVariable Long spaceId,
+                                                         @PathVariable Long memberId,
+                                                         @Valid @RequestBody AddMemberMonthlyLimitRequest request,
+                                                         HttpSession session) {
+        SessionUtil.requireTeacher(session);
+        Long userId = SessionUtil.currentUserId(session);
+        spaceMemberService.completeNextMonthPayment(userId, spaceId, memberId, request.amount());
+        return ResponseEntity.ok().build();
+    }
+
+    /** 특정 참여자 다음 달 납부완료 취소 */
+    @DeleteMapping("/{memberId}/monthly-limits/next/payment")
+    public ResponseEntity<Void> cancelNextMonthPayment(@PathVariable Long spaceId,
+                                                       @PathVariable Long memberId,
+                                                       HttpSession session) {
+        SessionUtil.requireTeacher(session);
+        Long userId = SessionUtil.currentUserId(session);
+        spaceMemberService.cancelNextMonthPayment(userId, spaceId, memberId);
         return ResponseEntity.ok().build();
     }
 }

@@ -12,4 +12,6 @@ public interface SpaceMemberRepository extends JpaRepository<SpaceMember, Long> 
     List<SpaceMember> findBySpaceIdOrderByJoinedAtAsc(Long spaceId);
 
     boolean existsBySpaceIdAndMemberId(Long spaceId, Long memberId);
+
+    void deleteBySpaceIdAndMemberId(Long spaceId, Long memberId);
 }

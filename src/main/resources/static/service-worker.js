@@ -1,11 +1,7 @@
-const CACHE_NAME = 'bbibbiart-shell-v2';
+const CACHE_NAME = 'bbibbiart-shell-v7';
 const APP_SHELL = [
-    './',
-    './index.html',
-    './admin.html',
-    './member.html',
-    './style.css',
-    './app.js',
+    './style.css?v=7',
+    './app.js?v=7',
     './manifest.webmanifest',
     './icons/bb-icon.svg',
     './icons/bb-icon-192.png',
@@ -23,11 +19,20 @@ self.addEventListener('install', event => {
 
 self.addEventListener('activate', event => {
     event.waitUntil(
-        caches.keys().then(keys => Promise.all(
-            keys.filter(key => key !== CACHE_NAME).map(key => caches.delete(key))
-        ))
+        caches.keys()
+            .then(keys => Promise.all(
+                keys.filter(key => key !== CACHE_NAME).map(key => caches.delete(key))
+            ))
+            .then(() => self.clients.claim())
+            .then(() => self.clients.matchAll({ type: 'window' }))
+            .then(clients => {
+                clients.forEach(client => {
+                    if (client.url && new URL(client.url).origin === location.origin) {
+                        client.navigate(client.url);
+                    }
+                });
+            })
     );
-    self.clients.claim();
 });
 
 self.addEventListener('fetch', event => {
@@ -36,6 +41,21 @@ self.addEventListener('fetch', event => {
 
     const url = new URL(request.url);
     if (url.origin !== location.origin || url.pathname.startsWith('/api/')) return;
+
+    const acceptsHtml = request.mode === 'navigate'
+        || request.destination === 'document'
+        || (request.headers.get('accept') || '').includes('text/html');
+
+    if (acceptsHtml) {
+        event.respondWith(
+            fetch(request).then(response => {
+                const copy = response.clone();
+                caches.open(CACHE_NAME).then(cache => cache.put(request, copy));
+                return response;
+            }).catch(() => caches.match(request))
+        );
+        return;
+    }
 
     event.respondWith(
         caches.match(request).then(cached => {

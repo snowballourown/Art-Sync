@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="theme-color" content="#111111">
+    <meta name="theme-color" content="#56683a">
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-title" content="BBIBBIART">
@@ -12,7 +12,7 @@
     <link rel="manifest" href="manifest.webmanifest">
     <link rel="icon" href="icons/bb-icon.svg" type="image/svg+xml">
     <link rel="apple-touch-icon" href="icons/bb-icon-192.png">
-    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="style.css?v=7">
     <style>
         /* ── 수업 탐색 카드 ── */
         .space-browse-cards {
@@ -203,7 +203,7 @@
     </div>
 </div>
 
-<script src="app.js"></script>
+<script src="app.js?v=7"></script>
 <script>
 
     let currentUser   = null;
@@ -399,12 +399,15 @@
                 + String(availDiaryMonth).padStart(2, '0') + '-'
                 + String(d).padStart(2, '0');
             const isToday = dateStr === todayStr;
-            const isPast  = dateStr <= todayStr;
+            const isPast  = dateStr < todayStr;
+            const isClosedDate = dateStr <= todayStr;
             const dayInfo = slotMap[dateStr] || { hasAvailable: false, myStatus: null };
 
             let cls = 'cal-cell';
             if (isPast) {
                 cls += ' cal-past';
+            } else if (isClosedDate) {
+                cls += ' cal-no-slots cal-closed';
             } else if (dayInfo.myStatus) {
                 cls += ' cal-my-reservation';
             } else {
@@ -412,11 +415,11 @@
             }
             if (isToday) cls += ' cal-today';
 
-            const clickAttr = isPast
+            const clickAttr = isClosedDate
                 ? ''
                 : ' onclick="openAvailDayDetail(\'' + dateStr + '\')"';
             let inner = '<div class="cal-day-num">' + d + '</div>';
-            if (!isPast && dayInfo.myStatus) {
+            if (!isClosedDate && dayInfo.myStatus) {
                 inner += '<div class="cal-mini-label">'
                     + (dayInfo.myStatus === 'CONFIRMED' ? '예약확정' : '예약중')
                     + '</div>';
@@ -436,6 +439,7 @@
             + '<span class="legend-item"><span class="legend-dot ld-my-reservation"></span>내 예약</span>'
             + '<span class="legend-item"><span class="legend-dot ld-unavail"></span>예약불가</span>'
             + '<span class="legend-item"><span class="legend-dot ld-selected"></span>선택일자</span>'
+            + '<span class="legend-item"><span class="legend-dot ld-past"></span>지난 날짜</span>'
             + '</div>';
 
         document.getElementById('availCalGrid').innerHTML = html;
@@ -496,13 +500,13 @@
                 overLimit = limitInfo.used >= limitInfo.limit;
                 const carryover = limitInfo.carryover || 0;
                 const carryoverText = carryover > 0
-                    ? ' <span style="color:#666;">(충전 ' + limitInfo.baseLimit + '회 + 이월 ' + carryover + '회)</span>'
+                    ? ' <span style="color:var(--text-sub);">(충전 ' + limitInfo.baseLimit + '회 + 이월 ' + carryover + '회)</span>'
                     : '';
                 banner = '<div style="'
                     + 'padding:10px 14px;margin-bottom:12px;border-radius:8px;font-size:13px;'
                     + (overLimit
-                        ? 'background:#fff0f0;border:1px solid #fca5a5;color:#c00;'
-                        : 'background:#f0f0f0;border:1px solid #ddd;color:#444;')
+                        ? 'background:var(--red-bg);border:1px solid #dfada3;color:var(--red);'
+                        : 'background:var(--green-bg);border:1px solid var(--border);color:var(--brown-dark);')
                     + '">'
                     + y + '년 ' + m + '월 신청: <strong>' + limitInfo.used + ' / ' + limitInfo.limit + '회</strong>'
                     + carryoverText
@@ -532,7 +536,7 @@
                     + '<div class="time">' + formatTime(slot.startTime) + ' ~ ' + formatTime(slot.endTime) + '</div>'
                     + '<div class="meta">'
                     + '<span class="badge-status ' + slotStatusClass(slot.status) + '">' + slotStatusLabel(slot.status) + '</span>'
-                    + '<span style="font-size:13px;color:#888;">남은 자리 ' + slot.remaining + '/' + slot.capacity + '명</span>'
+                    + '<span style="font-size:13px;color:var(--text-sub);">남은 자리 ' + slot.remaining + '/' + slot.capacity + '명</span>'
                     + '</div>'
                     + button
                     + '</div>';
@@ -611,8 +615,10 @@
                 + String(d).padStart(2, '0');
             const resList = resMap[dateStr] || [];
             const isToday = dateStr === todayStr;
+            const isPast  = dateStr < todayStr;
 
             let cls = 'cal-cell';
+            if (isPast) cls += ' cal-past';
             if (isToday) cls += ' cal-today';
 
             let inner = '<div class="cal-day-num">' + d + '</div>';
@@ -636,6 +642,12 @@
         const rem = filled % 7 === 0 ? 0 : 7 - (filled % 7);
         for (let i = 0; i < rem; i++) html += '<div class="cal-cell empty"></div>';
         html += '</div>';
+
+        html += '<div class="cal-legend">'
+            + '<span class="legend-item"><span class="legend-dot ld-confirmed"></span>예약 확정</span>'
+            + '<span class="legend-item"><span class="legend-dot ld-pending"></span>예약 대기</span>'
+            + '<span class="legend-item"><span class="legend-dot ld-past"></span>지난 날짜</span>'
+            + '</div>';
 
         document.getElementById('memberCalGrid').innerHTML = html;
     }
@@ -705,7 +717,7 @@
             active.forEach(r => { html += renderMyReservation(r); });
             if (past.length > 0) {
                 if (active.length > 0)
-                    html += '<div style="font-size:13px;color:#aaa;margin:14px 0 8px;border-top:1px solid #eee;padding-top:12px;">지난 예약</div>';
+                    html += '<div style="font-size:13px;color:var(--gray);margin:14px 0 8px;border-top:1px solid var(--border);padding-top:12px;">지난 예약</div>';
                 past.forEach(r => { html += renderMyReservation(r); });
             }
             box.innerHTML = html;
@@ -721,8 +733,8 @@
             ? '<button class="btn btn-danger btn-inline" onclick="cancelReservation(' + r.id + ')">예약 취소</button>'
             : '';
         let statusNote = '';
-        if (r.status === 'REQUESTED') statusNote = '<span style="font-size:13px;color:#888;">선생님 확인을 기다리고 있어요</span>';
-        if (r.status === 'CONFIRMED') statusNote = '<span style="font-size:13px;color:#444;">예약이 확정되었어요</span>';
+        if (r.status === 'REQUESTED') statusNote = '<span style="font-size:13px;color:var(--text-sub);">선생님 확인을 기다리고 있어요</span>';
+        if (r.status === 'CONFIRMED') statusNote = '<span style="font-size:13px;color:var(--brown-dark);">예약이 확정되었어요</span>';
 
         return '<div class="my-reservation-card ' + statusClass + '">'
             + '<div class="res-date">' + formatDate(r.slotDate) + '</div>'

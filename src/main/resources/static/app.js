@@ -299,7 +299,10 @@ function closeInstallGuide() {
 function registerServiceWorker() {
     if (!('serviceWorker' in navigator) || !window.isSecureContext) return;
     navigator.serviceWorker.register('./service-worker.js', { scope: './' })
-        .then(() => navigator.serviceWorker.ready)
+        .then(registration => {
+            registration.update();
+            return navigator.serviceWorker.ready;
+        })
         .then(() => updateInstallShortcutButton())
         .catch(() => {});
 }

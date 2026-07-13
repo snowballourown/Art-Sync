@@ -1,6 +1,7 @@
 package com.artsync.domain.reservation;
 
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
@@ -29,6 +30,30 @@ public interface ReservationRepository extends JpaRepository<Reservation, Long> 
 
     /** 여러 슬롯 ID + 복수 상태 조건으로 예약 목록 조회 (운영자 대시보드용) */
     List<Reservation> findBySlotIdInAndStatusIn(List<Long> slotIds, List<ReservationStatus> statuses);
+
+    /** 기준일보다 오래된 수업 슬롯에 연결된 예약 데이터 삭제 (자동 보관 기간 정리용). */
+    @Modifying(clearAutomatically = true)
+    @Query("DELETE FROM Reservation r " +
+           "WHERE r.slotId IN " +
+           "  (SELECT t.id FROM TimeSlot t WHERE t.slotDate < :cutoffDate)")
+    int deleteBySlotDateBefore(@Param("cutoffDate") LocalDate cutoffDate);
+
+    /** 특정 참여자의 특정 수업 예약이 연결된 슬롯 ID 목록. */
+    @Query("SELECT DISTINCT r.slotId FROM Reservation r " +
+           "WHERE r.memberId = :memberId " +
+           "AND r.slotId IN " +
+           "  (SELECT t.id FROM TimeSlot t WHERE t.spaceId = :spaceId)")
+    List<Long> findSlotIdsByMemberIdAndSpaceId(@Param("memberId") Long memberId,
+                                               @Param("spaceId") Long spaceId);
+
+    /** 특정 참여자의 특정 수업 예약 내역 삭제 (수업 회원 삭제용). */
+    @Modifying(clearAutomatically = true)
+    @Query("DELETE FROM Reservation r " +
+           "WHERE r.memberId = :memberId " +
+           "AND r.slotId IN " +
+           "  (SELECT t.id FROM TimeSlot t WHERE t.spaceId = :spaceId)")
+    int deleteByMemberIdAndSpaceId(@Param("memberId") Long memberId,
+                                   @Param("spaceId") Long spaceId);
 
     /**
      * 특정 참가자의 활성 예약 중 날짜·시간이 겹치는 건수.

@@ -1,6 +1,7 @@
 package com.artsync.domain.slot;
 
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 import java.time.LocalDate;
@@ -29,6 +30,11 @@ public interface TimeSlotRepository extends JpaRepository<TimeSlot, Long> {
 
     /** 특정 공간의 모든 슬롯 삭제 (수업 삭제 전처리용) */
     void deleteBySpaceId(Long spaceId);
+
+    /** 기준일보다 오래된 슬롯 삭제 (자동 보관 기간 정리용). */
+    @Modifying(clearAutomatically = true)
+    @Query("DELETE FROM TimeSlot t WHERE t.slotDate < :cutoffDate")
+    int deleteBySlotDateBefore(@Param("cutoffDate") LocalDate cutoffDate);
 
     /** 특정 공간·날짜의 겹치는 슬롯 수 (중복 생성 방지) */
     @Query("SELECT COUNT(t) FROM TimeSlot t " +

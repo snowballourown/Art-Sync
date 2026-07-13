@@ -30,6 +30,15 @@ public class SpaceMemberMonthlyLimit {
     @Column(name = "limit_count", nullable = false)
     private int limitCount;
 
+    @Column(name = "payment_completed", nullable = false)
+    private boolean paymentCompleted = false;
+
+    @Column(name = "payment_limit_count", nullable = false, columnDefinition = "int default 0")
+    private int paymentLimitCount = 0;
+
+    @Column(name = "payment_completed_at")
+    private LocalDateTime paymentCompletedAt;
+
     @Column(nullable = false)
     private LocalDateTime updatedAt;
 
@@ -57,6 +66,27 @@ public class SpaceMemberMonthlyLimit {
         this.updatedAt = LocalDateTime.now();
     }
 
+    public boolean completePaymentWithLimit(int amount) {
+        if (paymentCompleted) return false;
+        addLimit(amount);
+        this.paymentLimitCount = amount;
+        this.paymentCompleted = true;
+        this.paymentCompletedAt = LocalDateTime.now();
+        this.updatedAt = this.paymentCompletedAt;
+        return true;
+    }
+
+    public boolean cancelPayment(int fallbackAmount) {
+        if (!paymentCompleted) return false;
+        int amountToRemove = paymentLimitCount > 0 ? paymentLimitCount : Math.max(0, fallbackAmount);
+        this.limitCount = Math.max(0, this.limitCount - amountToRemove);
+        this.paymentLimitCount = 0;
+        this.paymentCompleted = false;
+        this.paymentCompletedAt = null;
+        this.updatedAt = LocalDateTime.now();
+        return true;
+    }
+
     private static void validateLimit(int limitCount) {
         if (limitCount < 0) throw new IllegalArgumentException("한도는 0 이상이어야 합니다.");
     }
@@ -67,5 +97,8 @@ public class SpaceMemberMonthlyLimit {
     public int getLimitYear() { return limitYear; }
     public int getLimitMonth() { return limitMonth; }
     public int getLimitCount() { return limitCount; }
+    public boolean isPaymentCompleted() { return paymentCompleted; }
+    public int getPaymentLimitCount() { return paymentLimitCount; }
+    public LocalDateTime getPaymentCompletedAt() { return paymentCompletedAt; }
     public LocalDateTime getUpdatedAt() { return updatedAt; }
 }

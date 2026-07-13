@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="theme-color" content="#111111">
+    <meta name="theme-color" content="#56683a">
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-title" content="BBIBBIART">
@@ -12,7 +12,7 @@
     <link rel="manifest" href="manifest.webmanifest">
     <link rel="icon" href="icons/bb-icon.svg" type="image/svg+xml">
     <link rel="apple-touch-icon" href="icons/bb-icon-192.png">
-    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="style.css?v=7">
 </head>
 <body>
 
@@ -29,8 +29,8 @@
     </div>
 
     <!-- 이미 로그인 배너 -->
-    <div id="alreadyBanner" style="display:none;background:#f0f0f0;border:1.5px solid #d0d0d0;border-radius:10px;padding:14px 16px;margin-bottom:16px;">
-        <div style="font-size:15px;color:#111;font-weight:bold;margin-bottom:8px;">
+    <div id="alreadyBanner" style="display:none;background:var(--green-bg);border:1.5px solid var(--border);border-radius:8px;padding:14px 16px;margin-bottom:16px;">
+        <div style="font-size:15px;color:var(--brown-dark);font-weight:bold;margin-bottom:8px;">
             <span id="bannerName"></span> (<span id="bannerRole"></span>) 로 로그인되어 있어요
         </div>
         <div style="display:flex;gap:8px;flex-wrap:wrap;">
@@ -139,7 +139,7 @@
 
 </div>
 
-<script src="app.js"></script>
+<script src="app.js?v=7"></script>
 <script>
     let _signupRole = null;
     const SECURITY_QUESTIONS = [

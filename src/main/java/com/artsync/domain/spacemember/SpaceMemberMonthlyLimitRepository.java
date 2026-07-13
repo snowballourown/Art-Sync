@@ -13,4 +13,6 @@ public interface SpaceMemberMonthlyLimitRepository extends JpaRepository<SpaceMe
             int limitMonth);
 
     boolean existsBySpaceIdAndMemberId(Long spaceId, Long memberId);
+
+    void deleteBySpaceIdAndMemberId(Long spaceId, Long memberId);
 }

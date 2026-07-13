@@ -14,5 +14,6 @@ public record SpaceMemberResponse(
         int nextMonthMonth,
         int nextMonthLimit,
         int nextMonthCarryover,
-        int nextMonthEffectiveMonthlyLimit
+        int nextMonthEffectiveMonthlyLimit,
+        boolean nextMonthPaymentCompleted
 ) {}

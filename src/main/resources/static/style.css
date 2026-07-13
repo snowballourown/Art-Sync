@@ -1,26 +1,26 @@
 /* ============================================
-   BBIBBIART 공통 스타일 v3 — B&W
+   BBIBBIART 공통 스타일 v4 — Nature Retreat
    ============================================ */
 
 :root {
-    --brown:       #111111;
-    --brown-dark:  #000000;
-    --brown-light: #f0f0f0;
-    --brown-bg:    #f5f5f5;
-    --green:       #111111;
-    --green-bg:    #e8e8e8;
-    --red:         #c0392b;
-    --red-bg:      #fde8e6;
-    --yellow-bg:   #efefef;
-    --yellow:      #555555;
-    --gray:        #888888;
-    --gray-bg:     #e8e8e8;
-    --border:      #d0d0d0;
-    --text:        #111111;
-    --text-sub:    #666666;
-    --white:       #ffffff;
-    --shadow:      0 1px 4px rgba(0,0,0,0.08);
-    --radius:      10px;
+    --brown:       #6f7e50;
+    --brown-dark:  #2f3823;
+    --brown-light: #dfe8c9;
+    --brown-bg:    #f4f8ec;
+    --green:       #56683a;
+    --green-bg:    #edf4df;
+    --red:         #b24f3f;
+    --red-bg:      #f9e7df;
+    --yellow-bg:   #f3e8c6;
+    --yellow:      #7a652f;
+    --gray:        #7d866f;
+    --gray-bg:     #e6ecd8;
+    --border:      #cbd7b6;
+    --text:        #2c3124;
+    --text-sub:    #69715d;
+    --white:       #fffdf7;
+    --shadow:      0 8px 24px rgba(74, 87, 50, 0.10);
+    --radius:      8px;
 }
 
 * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -47,7 +47,7 @@ body {
     top: 0;
     z-index: 100;
 }
-.app-header h1 { font-size: 20px; letter-spacing: -0.5px; font-weight: bold; }
+.app-header h1 { font-size: 20px; letter-spacing: 0; font-weight: bold; }
 .app-header .right { display: flex; align-items: center; gap: 10px; }
 
 .bell {
@@ -677,7 +677,7 @@ button { font-family: inherit; }
     font-size: 36px;
     font-weight: 900;
     color: #111;
-    letter-spacing: -2px;
+    letter-spacing: 0;
     line-height: 1;
     margin-bottom: 8px;
 }
@@ -901,13 +901,19 @@ button { font-family: inherit; }
 
 /* 지난 날짜 */
 .cal-cell.cal-past {
-    background: #f5f5f5;
+    background: #ecefea;
+    border-color: #cfd6ca;
+    color: var(--gray);
     cursor: default;
-    opacity: 0.5;
 }
 .cal-cell.cal-past:hover {
-    border-color: var(--border);
+    border-color: #cfd6ca;
     box-shadow: none;
+}
+.cal-cell.cal-past .cal-day-num,
+.cal-cell.cal-past .cal-slot-count,
+.cal-cell.cal-past .cal-more {
+    color: var(--gray);
 }
 
 /* 예약 가능한 날 — 검정 */
@@ -935,6 +941,9 @@ button { font-family: inherit; }
 .cal-cell.cal-no-slots:hover {
     border-color: #aaa;
     opacity: 1;
+}
+.cal-cell.cal-closed {
+    cursor: default;
 }
 
 /* 선택된 날 */
@@ -974,6 +983,7 @@ button { font-family: inherit; }
 .legend-dot.ld-my-reservation { background: #fff; border: 2px dashed #888; }
 .legend-dot.ld-unavail  { background: #fff; border: 1.5px solid var(--border); }
 .legend-dot.ld-selected { background: #fff; border: 2px solid #111; }
+.legend-dot.ld-past     { background: #ecefea; border: 1.5px solid #cfd6ca; }
 
 /* ============================================
    월별 다이어리 캘린더
@@ -1468,7 +1478,7 @@ button { font-family: inherit; }
     font-size: 20px;
     font-weight: 900;
     line-height: 48px;
-    letter-spacing: -1px;
+    letter-spacing: 0;
 }
 .install-guide-title {
     font-size: 18px;
@@ -1510,4 +1520,603 @@ button { font-family: inherit; }
         height: 15px;
         font-size: 13px;
     }
+}
+
+/* ── 핸드폰 우선 화면 보정 ── */
+@media (max-width: 560px) {
+    body {
+        font-size: 16px;
+    }
+
+    .app-header {
+        padding: 10px 12px;
+        gap: 8px;
+    }
+    .app-header h1 {
+        font-size: 18px;
+        min-width: 0;
+        overflow-wrap: anywhere;
+    }
+    .app-header .right {
+        gap: 6px;
+        flex-shrink: 0;
+    }
+    .bell {
+        padding: 6px 8px;
+        font-size: 13px;
+    }
+
+    .container {
+        width: 100%;
+        padding: 12px 10px calc(24px + env(safe-area-inset-bottom));
+    }
+
+    .greeting {
+        margin-bottom: 10px;
+        padding-left: 0;
+        font-size: 14px;
+    }
+
+    .card {
+        padding: 14px 12px;
+        margin-bottom: 12px;
+        border-radius: 8px;
+    }
+
+    .card-header {
+        align-items: flex-start;
+        gap: 10px;
+        margin-bottom: 12px;
+        flex-wrap: wrap;
+    }
+    .card-header .card-title,
+    .collapsible-header .card-title {
+        font-size: 17px;
+        line-height: 1.35;
+    }
+    .card-header .btn-small,
+    .collapsible-header .btn-small {
+        min-height: 40px;
+    }
+
+    .btn {
+        min-height: 44px;
+        padding: 11px 14px;
+        font-size: 16px;
+    }
+    .btn-small {
+        min-height: 40px;
+        padding: 9px 12px;
+        font-size: 14px;
+    }
+    .btn-row {
+        gap: 8px;
+    }
+    .btn-row .btn {
+        min-width: 0;
+    }
+
+    input[type="text"],
+    input[type="password"],
+    input[type="number"],
+    input[type="time"],
+    input[type="date"],
+    select,
+    textarea {
+        min-height: 44px;
+        font-size: 16px;
+    }
+
+    .date-row {
+        align-items: stretch;
+    }
+    .date-row input[type="date"],
+    .date-row .btn {
+        width: 100%;
+        flex: 1 1 100%;
+    }
+
+    .cal-nav {
+        gap: 8px;
+    }
+    .cal-nav .btn-small {
+        flex: 1 1 0;
+    }
+    .cal-month-label {
+        flex: 1 1 100%;
+        order: -1;
+        text-align: center;
+    }
+
+    .slot-modal-overlay {
+        align-items: flex-end;
+        padding: 0;
+    }
+    .slot-modal {
+        max-width: none;
+        width: 100%;
+        max-height: 88vh;
+        border-radius: 14px 14px 0 0;
+    }
+    .slot-modal-header,
+    .slot-modal-body {
+        padding-left: 14px;
+        padding-right: 14px;
+    }
+}
+
+/* ============================================
+   Nature Retreat theme layer
+   ============================================ */
+
+body {
+    background: var(--brown-bg);
+}
+
+.app-header {
+    background: var(--brown-dark);
+    color: #fffdf7;
+    box-shadow: 0 1px 0 rgba(255, 253, 247, 0.14), 0 8px 22px rgba(47, 56, 35, 0.14);
+}
+.app-header h1,
+.login-logo .logo-mark {
+    letter-spacing: 0;
+}
+.app-header .right {
+    gap: 8px;
+}
+
+.bell,
+.install-shortcut-btn {
+    background: rgba(255, 253, 247, 0.13);
+    border-color: rgba(255, 253, 247, 0.34);
+    color: #fffdf7;
+}
+.bell:hover,
+.install-shortcut-btn:hover {
+    background: rgba(255, 253, 247, 0.22);
+}
+.bell .badge {
+    background: var(--red);
+}
+
+.container {
+    color: var(--text);
+}
+.greeting strong,
+.card-title,
+.slot-time,
+.item .time,
+.my-reservation-card .res-time,
+label,
+.account-help-title,
+.role-section-label,
+.step2-greeting .greeting-name,
+.role-card .rc-title,
+.selected-count,
+.cal-month-label,
+.day-detail-title-text,
+.slot-modal-title,
+.weekday-label,
+.auto-activate-label,
+.install-guide-title {
+    color: var(--brown-dark);
+}
+
+.card,
+.item,
+.slot-card,
+.role-card,
+.cal-cell,
+.slot-modal,
+.install-guide-modal,
+.day-detail-panel {
+    background: var(--white);
+    border-color: var(--border);
+    box-shadow: var(--shadow);
+}
+.card {
+    border-radius: 8px;
+}
+.card-title .count-badge,
+.install-guide-mark,
+.install-shortcut-icon {
+    background: var(--brown-dark);
+    color: #fffdf7;
+}
+
+.slot-card-header,
+.space-bar,
+.day-detail-header,
+.slot-modal-header,
+.repeat-preview,
+.manage-member-list,
+.account-help-result,
+.admin-hint,
+.date-warning,
+.install-guide-notice {
+    background: var(--green-bg);
+    border-color: var(--border);
+}
+.account-help-result,
+.msg.ok {
+    border-left-color: var(--green);
+    color: var(--brown-dark);
+}
+
+input[type="text"],
+input[type="password"],
+input[type="number"],
+input[type="time"],
+input[type="date"],
+select,
+textarea {
+    background: var(--white);
+    border-color: var(--border);
+    color: var(--text);
+}
+input:focus,
+select:focus,
+textarea:focus,
+.date-row input[type="date"]:focus,
+.repeat-range input[type="date"]:focus {
+    border-color: var(--green);
+    box-shadow: 0 0 0 3px rgba(111, 126, 80, 0.16);
+}
+
+.btn,
+.btn-green,
+.tabs button.active,
+.time-btn.selected,
+.cal-toggle-btn.active,
+.date-mode-tabs .tab-btn.active,
+.wd-btn.selected,
+.repeat-date-chip {
+    background: var(--green);
+    border-color: var(--green);
+    color: #fffdf7;
+}
+.btn:hover,
+.btn-green:hover,
+.time-btn.selected:hover,
+.wd-btn.selected:hover {
+    background: var(--brown-dark);
+}
+.btn-sub {
+    background: var(--brown-light);
+    border-color: var(--border);
+    color: var(--brown-dark);
+}
+.btn-sub:hover {
+    background: #cedbb6;
+}
+.btn-gray {
+    background: var(--gray);
+    color: #fffdf7;
+}
+.btn-gray:hover {
+    background: #646d58;
+}
+.btn-danger {
+    background: var(--red);
+}
+.btn-danger:hover {
+    background: #913d31;
+}
+
+.tabs,
+.cal-toggle-bar,
+.date-mode-tabs {
+    background: #e8f0d8;
+    border-color: var(--border);
+}
+.tabs button,
+.cal-toggle-btn,
+.date-mode-tabs .tab-btn {
+    background: transparent;
+    color: var(--text-sub);
+}
+
+.msg.error,
+.date-warning.danger {
+    background: var(--red-bg);
+    color: var(--red);
+}
+.msg.ok {
+    background: var(--green-bg);
+}
+
+.st-requested {
+    background: var(--yellow-bg);
+    color: var(--yellow);
+}
+.st-confirmed,
+.st-available {
+    background: var(--green);
+    color: #fffdf7;
+}
+.st-rejected,
+.st-cancelled,
+.st-closed {
+    background: var(--gray-bg);
+    color: var(--text-sub);
+}
+.st-full {
+    background: #6f5e48;
+    color: #fffdf7;
+}
+
+.my-reservation-card {
+    background: var(--white);
+    border-left-color: var(--green);
+    box-shadow: var(--shadow);
+}
+.my-reservation-card.status-confirmed {
+    border-left-color: var(--green);
+    background: #fbfff2;
+}
+.my-reservation-card.status-requested {
+    border-left-color: var(--yellow);
+    background: #fff9e9;
+}
+.my-reservation-card.status-rejected,
+.my-reservation-card.status-cancelled {
+    border-left-color: var(--gray);
+    background: #f4f5ef;
+}
+
+.time-btn {
+    background: var(--white);
+    border-color: var(--border);
+    color: var(--text);
+}
+.time-btn:hover,
+.wd-btn:hover,
+.role-card:hover {
+    border-color: var(--green);
+    background: var(--green-bg);
+}
+.time-btn.time-btn-exists {
+    background: #eef2e6;
+    border-color: #d9e1cb;
+    color: #9aa38c;
+}
+.time-section-label,
+.section-divider {
+    border-color: var(--border);
+    color: var(--text-sub);
+}
+
+.cal-cell {
+    background: var(--white);
+}
+.cal-cell:hover {
+    border-color: var(--green);
+    box-shadow: 0 4px 14px rgba(74, 87, 50, 0.14);
+}
+.cal-cell.empty,
+.cal-cell.cal-past {
+    background: #e5eadf;
+    border-color: #cbd4c1;
+}
+.cal-cell.cal-past .cal-day-num,
+.cal-cell.cal-past .cal-slot-count,
+.cal-cell.cal-past .cal-more {
+    color: #7c8671 !important;
+}
+.cal-cell.cal-past.cal-has-slots,
+.cal-cell.cal-past.cal-has-res,
+.cal-cell.cal-past.cal-has-pending,
+.cal-cell.cal-past.cal-my-reservation {
+    background: #dfe5d8 !important;
+    border-color: #b7c1ac !important;
+    border-style: solid;
+}
+.cal-cell.cal-past.cal-has-slots:hover,
+.cal-cell.cal-past.cal-has-res:hover,
+.cal-cell.cal-past.cal-has-pending:hover,
+.cal-cell.cal-past.cal-my-reservation:hover {
+    background: #d8dfcf !important;
+    border-color: #aebaa2 !important;
+    box-shadow: none;
+}
+.cal-cell.cal-past .cal-name,
+.cal-cell.cal-past .cal-mini-label {
+    background: #cbd6c0 !important;
+    color: var(--brown-dark) !important;
+}
+.cal-cell.cal-today {
+    border-color: var(--yellow);
+    background: #fff9e9;
+}
+.cal-cell.cal-has-slots {
+    background: var(--green);
+    border-color: var(--brown-dark);
+}
+.cal-cell.cal-has-slots:hover {
+    background: var(--brown-dark);
+}
+.cal-cell.cal-selected {
+    background: var(--white) !important;
+    border-color: var(--green) !important;
+    box-shadow: 0 0 0 4px rgba(111, 126, 80, 0.16) !important;
+}
+.cal-cell.cal-selected .cal-day-num,
+.cal-cell.cal-today .cal-day-num {
+    color: var(--brown-dark) !important;
+}
+.cal-cell.cal-has-res {
+    background: var(--brown);
+    border-color: var(--brown-dark);
+}
+.cal-cell.cal-has-res .cal-name {
+    background: var(--brown-dark);
+    color: #fffdf7;
+}
+.cal-cell.cal-has-pending,
+.cal-cell.cal-my-reservation {
+    background: #fff9e9;
+    border-color: var(--yellow);
+}
+.cal-cell.cal-has-pending {
+    border-style: dashed;
+}
+.cal-cell.cal-my-reservation {
+    border-style: dashed;
+    border-color: var(--green);
+}
+.cal-mini-label,
+.legend-dot.ld-avail {
+    background: var(--green);
+    color: #fffdf7;
+}
+.legend-dot.ld-confirmed {
+    background: var(--brown);
+}
+.legend-dot.ld-pending {
+    background: #fff9e9;
+    border: 2px dashed var(--yellow);
+}
+.legend-dot.ld-my-reservation,
+.legend-dot.ld-selected {
+    border-color: var(--green);
+}
+.legend-dot.ld-past {
+    background: #dfe5d8;
+    border: 1.5px solid #b7c1ac;
+}
+.cal-name {
+    background: var(--green-bg);
+    color: var(--brown-dark);
+}
+.cal-name:hover {
+    background: var(--green);
+    color: #fffdf7;
+}
+.cal-slot-count {
+    color: var(--text-sub);
+}
+
+.role-card.selected,
+.space-card.selected,
+.space-browse-card.selected {
+    background: var(--green-bg) !important;
+    border-color: var(--green) !important;
+}
+.role-card .rc-check,
+.space-card .sc-check,
+.space-browse-card .sbc-check {
+    color: var(--green) !important;
+}
+.space-card,
+.space-browse-card {
+    background: var(--white) !important;
+    border-color: var(--border) !important;
+}
+.space-card:hover,
+.space-browse-card:hover {
+    border-color: var(--green) !important;
+    box-shadow: 0 4px 14px rgba(74, 87, 50, 0.14) !important;
+}
+.space-bar {
+    background: var(--green-bg) !important;
+    border-color: var(--border) !important;
+}
+.space-card .sc-name,
+.space-browse-card .sbc-name,
+.space-bar .sb-name,
+.space-card .sc-check {
+    color: var(--brown-dark) !important;
+}
+.space-card .sc-code,
+.space-bar .sb-code {
+    background: var(--green) !important;
+    color: #fffdf7 !important;
+}
+.space-card .sc-edit:hover {
+    color: var(--green) !important;
+    border-color: var(--green) !important;
+    background: var(--green-bg) !important;
+}
+.create-space-form {
+    background: #f8fbf0 !important;
+    border-color: var(--border) !important;
+}
+.create-space-form input:focus,
+.create-space-form textarea:focus,
+.ms-limit-input:focus {
+    border-color: var(--green) !important;
+}
+
+.ms-paid-badge {
+    background: var(--green-bg) !important;
+    border-color: #bfd0a2 !important;
+    color: var(--green) !important;
+}
+.ms-next-limit,
+.ms-next-limit strong,
+.ms-usage {
+    color: var(--brown-dark) !important;
+}
+.ms-usage.over {
+    color: var(--red) !important;
+}
+.ms-carryover {
+    background: var(--brown-light) !important;
+    color: var(--brown-dark) !important;
+}
+.usage-bar {
+    background: var(--green) !important;
+}
+.usage-bar.full {
+    background: var(--red) !important;
+}
+.usage-bar-wrap {
+    background: #e2ead3 !important;
+}
+
+.popup-header,
+.popup-time,
+.manage-member-name {
+    color: var(--brown-dark);
+}
+.cal-hover-popup,
+.popup-row,
+.notify-item,
+.member-row {
+    border-color: var(--border);
+}
+
+.login-logo .logo-mark,
+.login-logo .logo-name {
+    color: var(--brown-dark);
+}
+.login-logo .logo-sub,
+.empty,
+.btn-back,
+.account-find-actions button,
+.toggle-icon,
+.btn-close {
+    color: var(--text-sub);
+}
+.account-find-actions button:hover,
+.btn-back:hover,
+.btn-close:hover {
+    color: var(--green);
+}
+
+.install-shortcut-btn.install-ready {
+    background: #fffdf7;
+    color: var(--brown-dark);
+}
+.install-shortcut-btn.install-ready .install-shortcut-icon {
+    background: var(--green);
+    color: #fffdf7;
+}
+.auto-activate-label input[type="checkbox"] {
+    accent-color: var(--green);
+}
+.auto-activate-label span,
+#activateHint {
+    color: var(--text-sub) !important;
 }

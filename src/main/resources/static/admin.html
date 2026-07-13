@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="theme-color" content="#111111">
+    <meta name="theme-color" content="#56683a">
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-title" content="BBIBBIART">
@@ -12,7 +12,7 @@
     <link rel="manifest" href="manifest.webmanifest">
     <link rel="icon" href="icons/bb-icon.svg" type="image/svg+xml">
     <link rel="apple-touch-icon" href="icons/bb-icon-192.png">
-    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="style.css?v=7">
     <style>
         .space-cards {
             display: flex;
@@ -121,7 +121,7 @@
         /* 회원 현황판 */
         .member-stat-row {
             display: grid;
-            grid-template-columns: minmax(84px, 1fr) 84px minmax(92px, auto) auto;
+            grid-template-columns: minmax(84px, 1fr) 84px minmax(92px, auto) auto auto;
             align-items: center;
             gap: 8px 10px;
             padding: 12px 0;
@@ -154,6 +154,32 @@
         }
         .ms-next-limit strong { color: #111; }
         .ms-next-limit .ms-limit-input { width: 56px; }
+        .ms-next-summary {
+            min-width: 0;
+            overflow-wrap: anywhere;
+        }
+        .ms-next-controls {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+        .ms-paid-badge {
+            display: inline-flex;
+            align-items: center;
+            min-height: 24px;
+            padding: 2px 8px;
+            border-radius: 6px;
+            background: #eaf7ee;
+            border: 1px solid #b8dfc4;
+            color: #237a3b;
+            font-weight: 700;
+            white-space: nowrap;
+        }
+        .ms-next-limit .btn[disabled] {
+            opacity: 0.65;
+            cursor: default;
+        }
         .ms-usage { font-size: 13px; color: #444; min-width: 72px; white-space: nowrap; }
         .ms-usage.over { color: #c00; font-weight: bold; }
         .ms-carryover {
@@ -171,6 +197,10 @@
             box-sizing: border-box;
         }
         .ms-limit-input:focus { outline: none; border-color: #111; }
+        .ms-remove {
+            justify-self: end;
+            padding: 7px 12px;
+        }
         .usage-bar-wrap { width: 84px; height: 6px; background: #eee; border-radius: 3px; }
         .usage-bar { height: 6px; border-radius: 3px; background: #111; transition: width 0.3s; }
         .usage-bar.full { background: #c00; }
@@ -207,9 +237,34 @@
                 align-self: center;
                 min-width: 124px;
             }
+            .ms-remove {
+                grid-column: 2;
+                grid-row: 4;
+                align-self: center;
+            }
             .ms-next-limit {
                 grid-column: 1 / -1;
                 grid-row: 5;
+                align-items: stretch;
+                gap: 6px;
+            }
+            .ms-next-summary {
+                flex: 1 1 100%;
+            }
+            .ms-next-controls {
+                width: 100%;
+                display: grid;
+                grid-template-columns: minmax(56px, 72px) minmax(88px, 1fr);
+                gap: 8px;
+            }
+            .ms-next-controls .ms-paid-badge {
+                justify-content: center;
+            }
+            .ms-next-controls .ms-limit-input {
+                width: 100%;
+            }
+            .ms-next-controls .btn {
+                width: 100%;
             }
         }
     </style>
@@ -393,7 +448,7 @@
             </div>
             <div id="memberBoardBody" class="collapsible-body">
                 <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;flex-wrap:wrap;gap:8px;">
-                    <span style="font-size:13px;color:var(--text-sub);">이번 달 신청 현황 및 다음 달 한도 충전</span>
+                    <span style="font-size:13px;color:var(--text-sub);">이번 달 신청 현황 및 다음 달 납부완료</span>
                     <button class="btn btn-sub btn-small" onclick="loadMemberBoard()">새로고침</button>
                 </div>
                 <div id="memberBoardList"><div class="empty">회원 정보를 불러오는 중...</div></div>
@@ -418,7 +473,7 @@
     </div>
 </div>
 
-<script src="app.js"></script>
+<script src="app.js?v=7"></script>
 <script>
     let currentUser = null;
     let currentSpaceId = null;
@@ -644,8 +699,10 @@
             const dateStr = diaryYear + '-' + pad(diaryMonth) + '-' + pad(d);
             const summary = diaryDataMap[dateStr];
             const isToday = dateStr === todayStr;
+            const isPast  = dateStr < todayStr;
 
             let cls = 'cal-cell';
+            if (isPast) cls += ' cal-past';
             if (isToday) cls += ' cal-today';
 
             let inner = '<div class="cal-day-num">' + d + '</div>';
@@ -706,9 +763,10 @@
         html += '</div>';
 
         html += '<div class="cal-legend">'
-            + '<span class="legend-item"><span class="legend-dot" style="background:#111;"></span>슬롯만</span>'
-            + '<span class="legend-item"><span class="legend-dot" style="background:#333;"></span>예약 확정</span>'
-            + '<span class="legend-item"><span class="legend-dot" style="background:#fff;border:2px dashed #888;"></span>예약 대기</span>'
+            + '<span class="legend-item"><span class="legend-dot ld-avail"></span>슬롯만</span>'
+            + '<span class="legend-item"><span class="legend-dot ld-confirmed"></span>예약 확정</span>'
+            + '<span class="legend-item"><span class="legend-dot ld-pending"></span>예약 대기</span>'
+            + '<span class="legend-item"><span class="legend-dot ld-past"></span>지난 날짜</span>'
             + '</div>';
 
         document.getElementById('calGrid').innerHTML = html;
@@ -739,7 +797,7 @@
             let html = '';
             Object.entries(slotMap).sort((a,b) => a[0].localeCompare(b[0])).forEach(([time, rs]) => {
                 html += '<div style="margin-bottom:12px;">'
-                    + '<div style="font-weight:bold;color:#111;font-size:15px;margin-bottom:6px;">' + time + '</div>';
+                    + '<div style="font-weight:bold;color:var(--brown-dark);font-size:15px;margin-bottom:6px;">' + time + '</div>';
                 rs.forEach(r => {
                     const nm  = r.memberName || ('회원#' + r.memberId);
                     const sc  = r.status === 'CONFIRMED' ? 'st-confirmed' : 'st-requested';
@@ -1167,6 +1225,7 @@
                 const nextBaseLimit = m.nextMonthLimit ?? 0;
                 const nextCarryover = m.nextMonthCarryover ?? 0;
                 const nextEffectiveLimit = m.nextMonthEffectiveMonthlyLimit ?? (nextBaseLimit + nextCarryover);
+                const nextPaymentCompleted = !!m.nextMonthPaymentCompleted;
                 const defaultAddAmount = Math.max(1, m.monthlyLimit || 1);
                 const pct = effectiveLimit > 0
                     ? Math.min(100, Math.round(m.usedThisMonth / effectiveLimit * 100)) : 0;
@@ -1177,6 +1236,13 @@
                 const nextCarryoverText = nextCarryover > 0
                     ? ' + 이월 예상 ' + nextCarryover + '회'
                     : '';
+                const nextPaymentControls = nextPaymentCompleted
+                    ? '<span class="ms-next-controls"><span class="ms-paid-badge">충전완료</span><button class="btn btn-small btn-sub" onclick="cancelNextMonthPayment(' + m.memberId + ', this)">취소</button></span>'
+                    : '<input class="ms-limit-input" type="number" min="1" step="1" inputmode="numeric" value="' + defaultAddAmount + '" id="next-limit-' + m.memberId + '" aria-label="' + escHtml(m.memberName) + ' 다음 달 충전 횟수">'
+                    + '<button class="btn btn-small btn-sub" onclick="completeNextMonthPayment(' + m.memberId + ', this)">납부완료</button>';
+                const nextPaymentControlsWrap = nextPaymentCompleted
+                    ? nextPaymentControls
+                    : '<span class="ms-next-controls">' + nextPaymentControls + '</span>';
                 return '<div class="member-stat-row">'
                     + '<span class="ms-name">' + escHtml(m.memberName) + '</span>'
                     + '<div class="usage-bar-wrap"><div class="usage-bar' + (over ? ' full' : '') + '" style="width:' + pct + '%"></div></div>'
@@ -1186,11 +1252,11 @@
                     + '<input class="ms-limit-input" type="number" min="0" step="1" inputmode="numeric" value="' + m.monthlyLimit + '" id="limit-' + m.memberId + '" aria-label="' + escHtml(m.memberName) + ' 이번 달 한도">'
                     + '<button class="btn btn-small btn-sub" onclick="updateMemberLimit(' + m.memberId + ')">저장</button>'
                     + '</div>'
+                    + '<button class="btn btn-danger btn-small ms-remove" onclick="removeSpaceMember(' + m.memberId + ', this)">삭제</button>'
                     + '<div class="ms-next-limit">'
-                    + '<span>' + nextYear + '년 ' + nextMonth + '월 한도 <strong>' + nextEffectiveLimit + '회</strong>'
-                    + ' <span style="color:#777;">(충전 ' + nextBaseLimit + '회' + nextCarryoverText + ')</span></span>'
-                    + '<input class="ms-limit-input" type="number" min="1" step="1" inputmode="numeric" value="' + defaultAddAmount + '" id="next-limit-' + m.memberId + '" aria-label="' + escHtml(m.memberName) + ' 다음 달 추가 횟수">'
-                    + '<button class="btn btn-small btn-sub" onclick="addNextMonthLimit(' + m.memberId + ')">다음 달 추가</button>'
+                    + '<span class="ms-next-summary">' + nextYear + '년 ' + nextMonth + '월 한도 <strong>' + nextEffectiveLimit + '회</strong>'
+                    + ' <span style="color:var(--text-sub);">(충전 ' + nextBaseLimit + '회' + nextCarryoverText + ')</span></span>'
+                    + nextPaymentControlsWrap
                     + '</div>'
                     + '</div>';
             }).join('');
@@ -1213,16 +1279,51 @@
         }
     }
 
-    async function addNextMonthLimit(memberId) {
+    async function removeSpaceMember(memberId, button) {
+        const row = button ? button.closest('.member-stat-row') : null;
+        const nameEl = row ? row.querySelector('.ms-name') : null;
+        const name = nameEl ? nameEl.textContent.trim() : '이 회원';
+        if (!confirm('[' + name + '] 회원을 이 수업에서 삭제할까요?\n이 회원의 이 수업 예약 내역과 월별 한도 기록도 함께 삭제됩니다.')) return;
+        if (button) button.disabled = true;
+        try {
+            await api('DELETE', '/api/spaces/' + currentSpaceId + '/members/' + memberId);
+            showMessage('msg', '회원이 이 수업에서 삭제됐어요.', 'ok');
+            await loadMemberBoard();
+            loadPending();
+            loadDiary();
+            if (!document.getElementById('manageSlotBody').classList.contains('open')) return;
+            loadAdminSlots();
+        } catch (e) {
+            if (button) button.disabled = false;
+            showMessage('msg', e.message, 'error');
+        }
+    }
+
+    async function completeNextMonthPayment(memberId, button) {
         const input = document.getElementById('next-limit-' + memberId);
         const val = parseInt(input.value, 10);
-        if (isNaN(val) || val <= 0) { showMessage('msg', '추가할 횟수를 1 이상으로 입력해 주세요.', 'error'); return; }
+        if (isNaN(val) || val <= 0) { showMessage('msg', '충전할 횟수를 1 이상으로 입력해 주세요.', 'error'); return; }
+        if (button) button.disabled = true;
         try {
             await api('POST', '/api/spaces/' + currentSpaceId + '/members/' + memberId + '/monthly-limits/next',
                 { amount: val });
-            showMessage('msg', '다음 달 한도를 추가했어요.', 'ok');
+            showMessage('msg', '다음 달 납부완료로 표시하고 한도를 충전했어요.', 'ok');
             loadMemberBoard();
         } catch (e) {
+            if (button) button.disabled = false;
+            showMessage('msg', e.message, 'error');
+        }
+    }
+
+    async function cancelNextMonthPayment(memberId, button) {
+        if (!confirm('다음 달 납부완료를 취소하고 충전한 한도를 되돌릴까요?')) return;
+        if (button) button.disabled = true;
+        try {
+            await api('DELETE', '/api/spaces/' + currentSpaceId + '/members/' + memberId + '/monthly-limits/next/payment');
+            showMessage('msg', '다음 달 납부완료를 취소했어요.', 'ok');
+            loadMemberBoard();
+        } catch (e) {
+            if (button) button.disabled = false;
             showMessage('msg', e.message, 'error');
         }
     }

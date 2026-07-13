@@ -5,6 +5,9 @@ import com.artsync.common.exception.BusinessException;
 import com.artsync.domain.reservation.ReservationRepository;
 import com.artsync.domain.reservation.ReservationStatus;
 import com.artsync.domain.space.Space;
+import com.artsync.domain.slot.SlotStatus;
+import com.artsync.domain.slot.TimeSlot;
+import com.artsync.domain.slot.TimeSlotRepository;
 import com.artsync.domain.spacemember.SpaceMember;
 import com.artsync.domain.spacemember.SpaceMemberMonthlyLimit;
 import com.artsync.domain.spacemember.SpaceMemberMonthlyLimitRepository;
@@ -32,17 +35,20 @@ public class SpaceMemberService {
     private final SpaceMemberRepository spaceMemberRepository;
     private final SpaceMemberMonthlyLimitRepository monthlyLimitRepository;
     private final ReservationRepository reservationRepository;
+    private final TimeSlotRepository timeSlotRepository;
     private final UserRepository userRepository;
     private final SpaceService spaceService;
 
     public SpaceMemberService(SpaceMemberRepository spaceMemberRepository,
                               SpaceMemberMonthlyLimitRepository monthlyLimitRepository,
                               ReservationRepository reservationRepository,
+                              TimeSlotRepository timeSlotRepository,
                               UserRepository userRepository,
                               SpaceService spaceService) {
         this.spaceMemberRepository = spaceMemberRepository;
         this.monthlyLimitRepository = monthlyLimitRepository;
         this.reservationRepository = reservationRepository;
+        this.timeSlotRepository = timeSlotRepository;
         this.userRepository = userRepository;
         this.spaceService = spaceService;
     }
@@ -112,6 +118,7 @@ public class SpaceMemberService {
                     int carryover = calculateCarryover(sm, currentMonth);
                     int nextBaseLimit = getBaseLimitForMonth(sm, nextMonth);
                     int nextCarryover = calculateCarryover(sm, nextMonth);
+                    boolean nextPaymentCompleted = isPaymentCompletedForMonth(sm, nextMonth);
                     return new SpaceMemberResponse(
                             sm.getMemberId(),
                             nameMap.getOrDefault(sm.getMemberId(), "알 수 없음"),
@@ -123,7 +130,8 @@ public class SpaceMemberService {
                             nextMonth.getMonthValue(),
                             nextBaseLimit,
                             nextCarryover,
-                            nextBaseLimit + nextCarryover);
+                            nextBaseLimit + nextCarryover,
+                            nextPaymentCompleted);
                 })
                 .toList();
     }
@@ -138,6 +146,87 @@ public class SpaceMemberService {
                 .orElseThrow(() -> new NotFoundException("해당 수업에 등록된 참여자가 아닙니다."));
         sm.updateMonthlyLimit(monthlyLimit);
         upsertMonthlyBaseLimit(sm, YearMonth.now(), monthlyLimit);
+    }
+
+    /**
+     * 선생님용: 참여자를 이 수업에서 삭제한다.
+     * 이 수업의 예약 내역과 월별 한도 기록도 함께 정리한다.
+     */
+    @Transactional
+    public void removeMember(Long userId, Long spaceId, Long memberId) {
+        spaceService.requireOwner(userId, spaceId);
+        spaceMemberRepository.findBySpaceIdAndMemberId(spaceId, memberId)
+                .orElseThrow(() -> new NotFoundException("해당 수업에 등록된 참여자가 아닙니다."));
+
+        List<Long> affectedSlotIds =
+                reservationRepository.findSlotIdsByMemberIdAndSpaceId(memberId, spaceId);
+
+        reservationRepository.deleteByMemberIdAndSpaceId(memberId, spaceId);
+        monthlyLimitRepository.deleteBySpaceIdAndMemberId(spaceId, memberId);
+        spaceMemberRepository.deleteBySpaceIdAndMemberId(spaceId, memberId);
+
+        refreshSlotStatuses(affectedSlotIds);
+    }
+
+    /**
+     * 선생님용: 특정 참여자의 다음 달 납부를 완료하고 한도를 충전한다.
+     */
+    @Transactional
+    public boolean completeNextMonthPayment(Long userId, Long spaceId, Long memberId, int amount) {
+        return completeMonthlyPayment(userId, spaceId, memberId, YearMonth.now().plusMonths(1), amount);
+    }
+
+    /**
+     * 선생님용: 특정 참여자의 다음 달 납부완료를 취소하고 충전한 한도를 되돌린다.
+     */
+    @Transactional
+    public boolean cancelNextMonthPayment(Long userId, Long spaceId, Long memberId) {
+        return cancelMonthlyPayment(userId, spaceId, memberId, YearMonth.now().plusMonths(1));
+    }
+
+    /**
+     * 선생님용: 특정 참여자의 지정 월 납부를 완료하고 한도를 충전한다.
+     * 이미 완료된 월이면 중복 충전하지 않는다.
+     */
+    @Transactional
+    public boolean completeMonthlyPayment(Long userId, Long spaceId, Long memberId, YearMonth month, int amount) {
+        spaceService.requireOwner(userId, spaceId);
+        if (amount <= 0) {
+            throw new BusinessException("충전할 한도는 1 이상이어야 합니다.");
+        }
+        if (month.isBefore(YearMonth.now())) {
+            throw new BusinessException("지난 달 납부는 완료 처리할 수 없습니다.");
+        }
+
+        SpaceMember sm = spaceMemberRepository.findBySpaceIdAndMemberId(spaceId, memberId)
+                .orElseThrow(() -> new NotFoundException("해당 수업에 등록된 참여자가 아닙니다."));
+        ensureCurrentMonthLimitSeeded(sm);
+
+        SpaceMemberMonthlyLimit limit = getOrCreateMonthlyLimit(sm, month, 0);
+        return limit.completePaymentWithLimit(amount);
+    }
+
+    /**
+     * 선생님용: 특정 참여자의 지정 월 납부완료를 취소하고 충전한 한도를 되돌린다.
+     */
+    @Transactional
+    public boolean cancelMonthlyPayment(Long userId, Long spaceId, Long memberId, YearMonth month) {
+        spaceService.requireOwner(userId, spaceId);
+        if (month.isBefore(YearMonth.now())) {
+            throw new BusinessException("지난 달 납부완료는 취소할 수 없습니다.");
+        }
+
+        SpaceMember sm = spaceMemberRepository.findBySpaceIdAndMemberId(spaceId, memberId)
+                .orElseThrow(() -> new NotFoundException("해당 수업에 등록된 참여자가 아닙니다."));
+
+        return monthlyLimitRepository
+                .findBySpaceIdAndMemberIdAndLimitYearAndLimitMonth(
+                        spaceId,
+                        memberId,
+                        month.getYear(),
+                        month.getMonthValue())
+                .map(limit -> limit.cancelPayment(sm.getMonthlyLimit()))
+                .orElse(false);
     }
 
     /**
@@ -165,18 +254,7 @@ public class SpaceMemberService {
                 .orElseThrow(() -> new NotFoundException("해당 수업에 등록된 참여자가 아닙니다."));
         ensureCurrentMonthLimitSeeded(sm);
 
-        SpaceMemberMonthlyLimit limit = monthlyLimitRepository
-                .findBySpaceIdAndMemberIdAndLimitYearAndLimitMonth(
-                        spaceId,
-                        memberId,
-                        month.getYear(),
-                        month.getMonthValue())
-                .orElseGet(() -> monthlyLimitRepository.save(new SpaceMemberMonthlyLimit(
-                        spaceId,
-                        memberId,
-                        month.getYear(),
-                        month.getMonthValue(),
-                        0)));
+        SpaceMemberMonthlyLimit limit = getOrCreateMonthlyLimit(sm, month, 0);
         limit.addLimit(amount);
     }
 
@@ -274,14 +352,39 @@ public class SpaceMemberService {
                 });
     }
 
+    private boolean isPaymentCompletedForMonth(SpaceMember member, YearMonth month) {
+        return monthlyLimitRepository
+                .findBySpaceIdAndMemberIdAndLimitYearAndLimitMonth(
+                        member.getSpaceId(),
+                        member.getMemberId(),
+                        month.getYear(),
+                        month.getMonthValue())
+                .map(SpaceMemberMonthlyLimit::isPaymentCompleted)
+                .orElse(false);
+    }
+
+    private void refreshSlotStatuses(List<Long> slotIds) {
+        if (slotIds.isEmpty()) return;
+        List<Long> uniqueSlotIds = slotIds.stream().distinct().toList();
+        for (TimeSlot slot : timeSlotRepository.findAllById(uniqueSlotIds)) {
+            long confirmedCount =
+                    reservationRepository.countBySlotIdAndStatus(slot.getId(), ReservationStatus.CONFIRMED);
+            if (confirmedCount >= slot.getCapacity()) {
+                slot.markFull();
+            } else if (slot.getStatus() == SlotStatus.FULL) {
+                slot.markAvailable();
+            }
+        }
+    }
+
     private void ensureCurrentMonthLimitSeeded(SpaceMember member) {
         if (!monthlyLimitRepository.existsBySpaceIdAndMemberId(member.getSpaceId(), member.getMemberId())) {
             upsertMonthlyBaseLimit(member, YearMonth.now(), member.getMonthlyLimit());
         }
     }
 
-    private SpaceMemberMonthlyLimit upsertMonthlyBaseLimit(SpaceMember member, YearMonth month, int limitCount) {
-        SpaceMemberMonthlyLimit limit = monthlyLimitRepository
+    private SpaceMemberMonthlyLimit getOrCreateMonthlyLimit(SpaceMember member, YearMonth month, int initialLimit) {
+        return monthlyLimitRepository
                 .findBySpaceIdAndMemberIdAndLimitYearAndLimitMonth(
                         member.getSpaceId(),
                         member.getMemberId(),
@@ -292,7 +395,11 @@ public class SpaceMemberService {
                         member.getMemberId(),
                         month.getYear(),
                         month.getMonthValue(),
-                        limitCount)));
+                        initialLimit)));
+    }
+
+    private SpaceMemberMonthlyLimit upsertMonthlyBaseLimit(SpaceMember member, YearMonth month, int limitCount) {
+        SpaceMemberMonthlyLimit limit = getOrCreateMonthlyLimit(member, month, limitCount);
         limit.updateLimit(limitCount);
         return limit;
     }
