@@ -8,19 +8,47 @@
  * REST API 호출 헬퍼.
  * 성공 시 응답 본문(JSON)을 반환, 실패 시 서버 메시지로 Error 를 던진다.
  */
+let csrfRequest = null;
+
+async function loadCsrf() {
+    if (!csrfRequest) {
+        csrfRequest = fetch('/api/auth/csrf', { credentials: 'same-origin', cache: 'no-store' })
+            .then(async response => {
+                if (!response.ok) throw new Error('보안 정보를 불러오지 못했어요. 다시 시도해 주세요.');
+                return response.json();
+            }).catch(error => {
+                csrfRequest = null;
+                throw error;
+            });
+    }
+    return csrfRequest;
+}
+
 async function api(method, url, body) {
+    method = method.toUpperCase();
     const options = {
         method: method,
         headers: {},
-        credentials: 'same-origin'   // 세션 쿠키(JSESSIONID) 포함
+        credentials: 'same-origin',
+        cache: 'no-store'
     };
+    if (!['GET', 'HEAD', 'OPTIONS'].includes(method)) {
+        const csrf = await loadCsrf();
+        options.headers[csrf.headerName] = csrf.token;
+    }
     if (body !== undefined && body !== null) {
         options.headers['Content-Type'] = 'application/json';
         options.body = JSON.stringify(body);
     }
     const res = await fetch(url, options);
     const text = await res.text();
-    const data = text ? JSON.parse(text) : null;
+    let data = null;
+    try { data = text ? JSON.parse(text) : null; } catch (_) {}
+    if (res.status === 403 || (res.ok && method === 'POST' && [
+        '/api/auth/login', '/api/auth/logout', '/api/auth/kakao/signup', '/api/auth/kakao/link'
+    ].includes(url))) {
+        csrfRequest = null;
+    }
     if (!res.ok) {
         const message = (data && data.message) ? data.message : ('오류가 발생했어요 (' + res.status + ')');
         throw new Error(message);
@@ -37,6 +65,7 @@ async function requireLogin(expectedRole) {
             location.href = (user.sessionRole === 'TEACHER') ? 'admin.html' : 'member.html';
             return null;
         }
+        initKakaoAccountAction().catch(() => {});
         return user;
     } catch (e) {
         location.href = 'index.html';
@@ -45,8 +74,31 @@ async function requireLogin(expectedRole) {
 }
 
 async function logout() {
-    try { await api('POST', '/api/auth/logout'); } catch (e) { /* 무시 */ }
-    location.href = 'index.html';
+    try {
+        await api('POST', '/api/auth/logout');
+        location.href = 'index.html';
+    } catch (e) {
+        window.alert(e.message);
+    }
+}
+
+async function initKakaoAccountAction() {
+    const right = document.querySelector('.app-header .right');
+    if (!right || document.getElementById('kakaoAccountAction')) return;
+    const providers = await api('GET', '/api/auth/providers');
+    if (!providers.kakao) return;
+    const status = await api('GET', '/api/auth/kakao/status');
+    if (status.linked) return;
+    const link = document.createElement('a');
+    link.id = 'kakaoAccountAction';
+    link.className = 'btn-small btn-sub kakao-account-action';
+    link.href = '/oauth2/authorization/kakao';
+    link.textContent = '카카오 연결';
+    link.addEventListener('click', () => {
+        try { sessionStorage.setItem('kakaoLinkRequested', 'true'); } catch (_) {}
+    });
+    right.appendChild(link);
+    right.closest('.app-header').classList.add('has-kakao-action');
 }
 
 /* ---------- 표시용 라벨 ---------- */

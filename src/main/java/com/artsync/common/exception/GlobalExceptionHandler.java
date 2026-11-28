@@ -1,6 +1,7 @@
 package com.artsync.common.exception;
 
 import org.springframework.http.HttpStatus;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
@@ -11,6 +12,11 @@ import org.springframework.web.bind.annotation.RestControllerAdvice;
  */
 @RestControllerAdvice
 public class GlobalExceptionHandler {
+
+    @ExceptionHandler(DataIntegrityViolationException.class)
+    public ResponseEntity<ErrorResponse> handleConflict(DataIntegrityViolationException e) {
+        return build(HttpStatus.CONFLICT, "이미 처리된 요청이거나 다른 계정에 연결된 정보입니다. 다시 확인해 주세요.");
+    }
 
     /** 리소스를 찾을 수 없음 → 404 */
     @ExceptionHandler(NotFoundException.class)

@@ -10,11 +10,15 @@ spring:
 
 server:
   port: ${SERVER_PORT:${PORT:8080}}
+  forward-headers-strategy: ${FORWARD_HEADERS_STRATEGY:none}
   servlet:
     session:
       timeout: 90d
       cookie:
         max-age: 90d
+        http-only: true
+        same-site: lax
+        secure: ${SESSION_COOKIE_SECURE:false}
 
 ---
 # --------- local: H2 인메모리 (개발/학습용) ---------

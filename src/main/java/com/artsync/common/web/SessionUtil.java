@@ -1,49 +1,35 @@
 package com.artsync.common.web;
 
 import com.artsync.common.exception.BusinessException;
+import com.artsync.domain.user.Role;
+import com.artsync.security.AppPrincipal;
 import jakarta.servlet.http.HttpSession;
+import org.springframework.security.core.context.SecurityContextHolder;
 
 /**
- * 세션 기반 로그인 상태·역할 관리 유틸리티.
- *
- * 세션에 저장되는 값
- *   LOGIN_USER_ID  - 로그인한 사용자의 DB id (Long)
- *   SESSION_ROLE   - 이 세션에서 선택한 역할 (SessionRole: TEACHER | PARTICIPANT)
+ * 기존 컨트롤러에서 Spring Security의 세션 인증 정보를 조회하는 어댑터.
  */
 public final class SessionUtil {
 
-    public static final String LOGIN_USER_ID = "LOGIN_USER_ID";
-    public static final String SESSION_ROLE  = "SESSION_ROLE";
-
     private SessionUtil() {}
-
-    /** 로그인 — userId 와 선택한 역할을 함께 저장 */
-    public static void login(HttpSession session, Long userId, SessionRole role) {
-        session.setAttribute(LOGIN_USER_ID, userId);
-        session.setAttribute(SESSION_ROLE,  role);
-    }
-
-    public static void logout(HttpSession session) {
-        session.invalidate();
-    }
 
     /** 현재 로그인한 사용자 id. 비로그인 시 예외. */
     public static Long currentUserId(HttpSession session) {
-        Object value = session.getAttribute(LOGIN_USER_ID);
-        if (value == null) {
+        return principal().userId();
+    }
+
+    private static AppPrincipal principal() {
+        var authentication = SecurityContextHolder.getContext().getAuthentication();
+        if (authentication == null || !authentication.isAuthenticated()
+                || !(authentication.getPrincipal() instanceof AppPrincipal user) || user.pending()) {
             throw new BusinessException("로그인이 필요합니다.");
         }
-        return (Long) value;
+        return user;
     }
 
     /** 현재 세션 역할 반환. 로그인 안 됐거나 역할이 없으면 예외. */
     public static SessionRole currentRole(HttpSession session) {
-        currentUserId(session); // 로그인 여부 먼저 확인
-        Object role = session.getAttribute(SESSION_ROLE);
-        if (role == null) {
-            throw new BusinessException("세션 역할이 설정되지 않았습니다.");
-        }
-        return (SessionRole) role;
+        return principal().role() == Role.TEACHER ? SessionRole.TEACHER : SessionRole.PARTICIPANT;
     }
 
     /**

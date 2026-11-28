@@ -11,10 +11,14 @@ import com.artsync.dto.LoginRequest;
 import com.artsync.dto.ResetPasswordRequest;
 import com.artsync.dto.SignupRequest;
 import com.artsync.dto.UserResponse;
+import com.artsync.security.SessionLoginService;
 import com.artsync.service.UserService;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
 import jakarta.servlet.http.HttpSession;
 import jakarta.validation.Valid;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.web.csrf.CsrfToken;
 import org.springframework.web.bind.annotation.*;
 
 /**
@@ -28,9 +32,16 @@ import org.springframework.web.bind.annotation.*;
 public class AuthController {
 
     private final UserService userService;
+    private final SessionLoginService sessions;
 
-    public AuthController(UserService userService) {
+    public AuthController(UserService userService, SessionLoginService sessions) {
         this.userService = userService;
+        this.sessions = sessions;
+    }
+
+    @GetMapping("/csrf")
+    public CsrfResponse csrf(CsrfToken token) {
+        return new CsrfResponse(token.getHeaderName(), token.getToken());
     }
 
     /** 회원 가입 — 역할(TEACHER | PARTICIPANT)을 선택하여 DB에 저장 */
@@ -48,10 +59,11 @@ public class AuthController {
      * 역할은 가입 시 저장된 값을 자동으로 사용. 성공 시 세션에 userId + sessionRole 저장.
      */
     @PostMapping("/login")
-    public UserResponse login(@Valid @RequestBody LoginRequest request, HttpSession session) {
-        User user = userService.authenticate(request.loginId(), request.password());
+    public UserResponse login(@Valid @RequestBody LoginRequest body,
+                              HttpServletRequest request, HttpServletResponse response) {
+        User user = userService.authenticate(body.loginId(), body.password());
         SessionRole role = user.getRole() == Role.TEACHER ? SessionRole.TEACHER : SessionRole.PARTICIPANT;
-        SessionUtil.login(session, user.getId(), role);
+        sessions.signIn(user, request, response);
         return UserResponse.from(user, role);
     }
 
@@ -71,13 +83,6 @@ public class AuthController {
         return ResponseEntity.ok().build();
     }
 
-    /** 로그아웃 */
-    @PostMapping("/logout")
-    public ResponseEntity<Void> logout(HttpSession session) {
-        SessionUtil.logout(session);
-        return ResponseEntity.ok().build();
-    }
-
     /** 현재 로그인한 사용자 정보 + 세션 역할 */
     @GetMapping("/me")
     public UserResponse me(HttpSession session) {
@@ -85,4 +90,6 @@ public class AuthController {
         SessionRole role = SessionUtil.currentRole(session);
         return UserResponse.from(userService.getById(userId), role);
     }
+
+    public record CsrfResponse(String headerName, String token) {}
 }
