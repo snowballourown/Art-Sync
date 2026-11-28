@@ -32,8 +32,21 @@ public class KakaoAccountService {
         return accounts.findByKakaoId(kakaoId).map(account -> userService.getById(account.getUserId()));
     }
 
+    public Optional<LoginIdentity> findLoginIdentity(String kakaoId) {
+        return accounts.findByKakaoId(kakaoId).map(account ->
+                new LoginIdentity(userService.getById(account.getUserId()), account.getId()));
+    }
+
+    public record LoginIdentity(User user, Long bindingId) {}
+
     public boolean isLinked(Long userId) {
         return accounts.existsByUserId(userId);
+    }
+
+    @Transactional
+    public void unlink(String kakaoId) {
+        accounts.findByKakaoId(kakaoId).ifPresent(accounts::delete);
+        accounts.flush();
     }
 
     @Transactional

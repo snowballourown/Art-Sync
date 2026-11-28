@@ -48,7 +48,7 @@ class KakaoOAuth2UserServiceTest {
         when(delegate.loadUser(request)).thenReturn(remote(Map.of("id", 1234L,
                 "kakao_account", Map.of("email", "same@example.com",
                         "profile", Map.of("nickname", "수강생")))));
-        when(accounts.findLinkedUser("1234")).thenReturn(Optional.empty());
+        when(accounts.findLoginIdentity("1234")).thenReturn(Optional.empty());
 
         AppPrincipal result = (AppPrincipal) service.loadUser(request);
 
@@ -56,7 +56,7 @@ class KakaoOAuth2UserServiceTest {
         assertThat(result.nickname()).isEqualTo("수강생");
         assertThat(result.getAuthorities()).extracting("authority").containsExactly("ROLE_OAUTH_PENDING");
         assertThat(result.getAttributes()).containsOnlyKeys("id");
-        verify(accounts).findLinkedUser("1234");
+        verify(accounts).findLoginIdentity("1234");
         verifyNoMoreInteractions(accounts);
     }
 
@@ -65,12 +65,13 @@ class KakaoOAuth2UserServiceTest {
         User teacher = new User("teacher", "hash", "선생님", "01012345678", null, null, Role.TEACHER);
         ReflectionTestUtils.setField(teacher, "id", 42L);
         when(delegate.loadUser(request)).thenReturn(remote(Map.of("id", 1234L)));
-        when(accounts.findLinkedUser("1234")).thenReturn(Optional.of(teacher));
+        when(accounts.findLoginIdentity("1234")).thenReturn(Optional.of(new KakaoAccountService.LoginIdentity(teacher, 7L)));
 
         AppPrincipal result = (AppPrincipal) service.loadUser(request);
 
         assertThat(result.userId()).isEqualTo(42L);
         assertThat(result.role()).isEqualTo(Role.TEACHER);
+        assertThat(result.kakaoBindingId()).isEqualTo(7L);
         assertThat(result.nickname()).isEmpty();
         assertThat(result.getAuthorities()).extracting("authority").containsExactly("ROLE_TEACHER");
     }

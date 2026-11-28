@@ -10,16 +10,20 @@ import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.oauth2.core.user.OAuth2User;
 
-public record AppPrincipal(Long userId, Role role, String kakaoId, String nickname)
+public record AppPrincipal(Long userId, Role role, String kakaoId, String nickname, Long kakaoBindingId)
         implements OAuth2User, Serializable {
 
     public static AppPrincipal local(User user) {
-        return new AppPrincipal(user.getId(), user.getRole(), null, user.getName());
+        return new AppPrincipal(user.getId(), user.getRole(), null, user.getName(), null);
     }
 
     public static AppPrincipal kakao(String kakaoId, String nickname, User user) {
+        return kakao(kakaoId, nickname, user, null);
+    }
+
+    public static AppPrincipal kakao(String kakaoId, String nickname, User user, Long bindingId) {
         return new AppPrincipal(user == null ? null : user.getId(),
-                user == null ? null : user.getRole(), kakaoId, nickname);
+                user == null ? null : user.getRole(), kakaoId, nickname, bindingId);
     }
 
     public boolean pending() {

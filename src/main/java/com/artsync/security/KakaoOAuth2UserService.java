@@ -44,7 +44,9 @@ public class KakaoOAuth2UserService implements OAuth2UserService<OAuth2UserReque
                 && profile.get("nickname") instanceof String value) {
             nickname = value.length() > 50 ? value.substring(0, 50) : value;
         }
-        return AppPrincipal.kakao(kakaoId, nickname, accounts.findLinkedUser(kakaoId).orElse(null));
+        var identity = accounts.findLoginIdentity(kakaoId).orElse(null);
+        return AppPrincipal.kakao(kakaoId, nickname, identity == null ? null : identity.user(),
+                identity == null ? null : identity.bindingId());
     }
 
     private OAuth2AuthenticationException invalidUser() {

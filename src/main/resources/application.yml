@@ -8,6 +8,12 @@ spring:
   profiles:
     active: local
 
+app:
+  kakao-unlink:
+    enabled: ${KAKAO_UNLINK_ENABLED:false}
+    app-id: ${KAKAO_APP_ID:}
+    admin-key: ${KAKAO_ADMIN_KEY:}
+
 server:
   port: ${SERVER_PORT:${PORT:8080}}
   forward-headers-strategy: ${FORWARD_HEADERS_STRATEGY:none}

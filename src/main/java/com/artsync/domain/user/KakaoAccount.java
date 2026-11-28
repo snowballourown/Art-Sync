@@ -27,6 +27,10 @@ public class KakaoAccount {
         this.userId = userId;
     }
 
+    public Long getId() {
+        return id;
+    }
+
     public String getKakaoId() {
         return kakaoId;
     }

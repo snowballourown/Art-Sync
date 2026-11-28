@@ -8,6 +8,7 @@ import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.web.servlet.MockMvc;
 
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
 @SpringBootTest
@@ -23,5 +24,11 @@ class KakaoDisabledTest {
         mvc.perform(get("/index.html")).andExpect(status().isOk());
         mvc.perform(get("/api/auth/csrf")).andExpect(status().isOk())
                 .andExpect(jsonPath("$.token").isNotEmpty());
+    }
+
+    @Test
+    void unlinkIsDisabledUnlessExplicitlyConfigured() throws Exception {
+        mvc.perform(get("/api/webhooks/kakao/unlink")).andExpect(status().isNotFound());
+        mvc.perform(post("/api/webhooks/kakao/unlink")).andExpect(status().isNotFound());
     }
 }

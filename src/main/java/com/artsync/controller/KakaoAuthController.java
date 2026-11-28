@@ -56,7 +56,7 @@ public class KakaoAuthController {
                                @Valid @RequestBody ProfileRequest body,
                                HttpServletRequest request, HttpServletResponse response) {
         User user = accounts.register(principal.kakaoId(), body.name(), body.phone());
-        return signIn(user, request, response);
+        return signIn(user, principal.kakaoId(), request, response);
     }
 
     @PostMapping("/kakao/link")
@@ -64,11 +64,11 @@ public class KakaoAuthController {
                              @Valid @RequestBody LinkRequest body,
                              HttpServletRequest request, HttpServletResponse response) {
         User user = accounts.link(principal.kakaoId(), body.loginId(), body.password());
-        return signIn(user, request, response);
+        return signIn(user, principal.kakaoId(), request, response);
     }
 
-    private UserResponse signIn(User user, HttpServletRequest request, HttpServletResponse response) {
-        sessions.signIn(user, request, response);
+    private UserResponse signIn(User user, String kakaoId, HttpServletRequest request, HttpServletResponse response) {
+        sessions.signInKakao(user, kakaoId, request, response);
         return UserResponse.from(user, user.getRole() == Role.TEACHER
                 ? SessionRole.TEACHER : SessionRole.PARTICIPANT);
     }
