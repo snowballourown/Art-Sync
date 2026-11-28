@@ -27,6 +27,7 @@ dependencies {
 
     // 보안 (세션 기반 로그인)
     implementation 'org.springframework.boot:spring-boot-starter-security'
+    implementation 'org.springframework.boot:spring-boot-starter-oauth2-client'
 
     // 화면 (Thymeleaf) - 추후 사용, 지금은 의존성만 추가
     implementation 'org.springframework.boot:spring-boot-starter-thymeleaf'
