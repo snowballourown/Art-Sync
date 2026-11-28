@@ -1,7 +1,7 @@
-const CACHE_NAME = 'bbibbiart-shell-v7';
+const CACHE_NAME = 'bbibbiart-shell-v8';
 const APP_SHELL = [
-    './style.css?v=7',
-    './app.js?v=7',
+    './style.css?v=8',
+    './app.js?v=8',
     './manifest.webmanifest',
     './icons/bb-icon.svg',
     './icons/bb-icon-192.png',
@@ -40,7 +40,8 @@ self.addEventListener('fetch', event => {
     if (request.method !== 'GET') return;
 
     const url = new URL(request.url);
-    if (url.origin !== location.origin || url.pathname.startsWith('/api/')) return;
+    if (url.origin !== location.origin || ['/api/', '/oauth2/', '/login/', '/oauth-onboarding']
+        .some(prefix => url.pathname.startsWith(prefix))) return;
 
     const acceptsHtml = request.mode === 'navigate'
         || request.destination === 'document'
@@ -49,8 +50,10 @@ self.addEventListener('fetch', event => {
     if (acceptsHtml) {
         event.respondWith(
             fetch(request).then(response => {
-                const copy = response.clone();
-                caches.open(CACHE_NAME).then(cache => cache.put(request, copy));
+                if (response.ok && !response.redirected && !response.headers.get('Cache-Control')?.includes('no-store')) {
+                    const copy = response.clone();
+                    caches.open(CACHE_NAME).then(cache => cache.put(request, copy));
+                }
                 return response;
             }).catch(() => caches.match(request))
         );

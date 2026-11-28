@@ -296,7 +296,7 @@ label {
     font-weight: bold;
     color: #111;
 }
-input[type="text"], input[type="password"],
+input[type="text"], input[type="password"], input[type="tel"],
 input[type="number"], input[type="time"],
 select {
     width: 100%;
@@ -1598,6 +1598,7 @@ button { font-family: inherit; }
 
     input[type="text"],
     input[type="password"],
+    input[type="tel"],
     input[type="number"],
     input[type="time"],
     input[type="date"],
@@ -1746,6 +1747,7 @@ label,
 
 input[type="text"],
 input[type="password"],
+input[type="tel"],
 input[type="number"],
 input[type="time"],
 input[type="date"],
@@ -2119,4 +2121,28 @@ textarea:focus,
 .auto-activate-label span,
 #activateHint {
     color: var(--text-sub) !important;
+}
+
+.oauth-login { margin: 0 0 20px; text-align: center; }
+.kakao-login { display: block; width: 300px; max-width: 100%; margin: 0 auto; border-radius: 6px; }
+.kakao-login img { display: block; width: 100%; height: auto; aspect-ratio: 300 / 45; }
+.kakao-login:focus-visible { outline: 3px solid var(--green); outline-offset: 4px; }
+.auth-divider { margin: 18px 0 0; font-size: 14px; color: var(--text-sub); }
+.oauth-onboarding h2 { font-size: 22px; margin: 0 0 24px; }
+.oauth-onboarding .tabs button { min-height: 48px; white-space: normal; }
+.oauth-onboarding [hidden] { display: none; }
+.oauth-onboarding > .btn { margin-top: 12px; }
+.kakao-account-action {
+    display: inline-block;
+    padding: 6px 10px;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    text-decoration: none;
+    white-space: nowrap;
+}
+.app-header .right { flex-wrap: wrap; }
+@media (max-width: 560px) {
+    .app-header.has-kakao-action { flex-wrap: wrap; }
+    .app-header.has-kakao-action h1 { white-space: nowrap; }
+    .app-header.has-kakao-action .right { flex-basis: 100%; flex-shrink: 1; }
 }

@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#56683a">
+    <title>BBIBBIART | 카카오 회원 확인</title>
+    <link rel="icon" href="icons/bb-icon.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="style.css?v=8">
+</head>
+<body>
+<div class="app-header"><h1>BBIBBIART</h1></div>
+<main class="container login-wrapper oauth-onboarding">
+    <h2>카카오 회원 확인</h2>
+    <div id="msg" class="msg" role="status" aria-live="polite"></div>
+    <div class="tabs" role="tablist" aria-label="회원 확인 방식">
+        <button type="button" id="newAccountTab" role="tab" aria-selected="true"
+                aria-controls="newAccountPanel" class="active">처음 이용해요</button>
+        <button type="button" id="linkAccountTab" role="tab" aria-selected="false"
+                aria-controls="linkAccountPanel">기존 회원이에요</button>
+    </div>
+    <section id="newAccountPanel" role="tabpanel" aria-labelledby="newAccountTab">
+        <form id="newAccountForm" class="card">
+            <label for="profileName">수강생 이름</label>
+            <input id="profileName" name="name" type="text" autocomplete="name" maxlength="50" required>
+            <label for="profilePhone">연락처</label>
+            <input id="profilePhone" name="phone" type="tel" autocomplete="tel"
+                   maxlength="30" placeholder="010-0000-0000" required>
+            <button type="submit" class="btn" disabled>예약 시작하기</button>
+        </form>
+    </section>
+    <section id="linkAccountPanel" role="tabpanel" aria-labelledby="linkAccountTab" hidden>
+        <form id="linkAccountForm" class="card">
+            <label for="existingLoginId">기존 아이디</label>
+            <input id="existingLoginId" name="username" type="text" autocomplete="username" maxlength="50" required>
+            <label for="existingPassword">기존 비밀번호</label>
+            <input id="existingPassword" name="password" type="password"
+                   autocomplete="current-password" maxlength="200" required>
+            <button type="submit" class="btn" disabled>기존 계정에 카카오 연결</button>
+        </form>
+    </section>
+    <button type="button" id="cancelOnboarding" class="btn btn-sub">취소</button>
+</main>
+<script src="app.js?v=8"></script>
+<script src="oauth-onboarding.js?v=8"></script>
+</body>
+</html>
